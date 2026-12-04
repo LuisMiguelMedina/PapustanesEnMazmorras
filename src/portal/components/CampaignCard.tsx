@@ -108,9 +108,7 @@ export const CampaignCard: FC<CampaignCardProps> = ({ campaign, isFeatured = fal
 
         <div className="campaign-actions">
           <Link
-            to={`/wiki/${campaign.CampaignID}${
-              campaign.CampaignWikiHomeSlug ? `/${campaign.CampaignWikiHomeSlug}` : ''
-            }`}
+            to={`/wiki/${campaign.CampaignID}`}
             className="btn-wiki"
           >
             <i className="fas fa-book-journal-whills" />

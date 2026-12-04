@@ -309,9 +309,7 @@ export const CampaignCarousel: FC<CampaignCarouselProps> = ({
           {/* Action Buttons for Center Card */}
           <div className="card-actions-row">
             <Link
-              to={`/wiki/${camp.CampaignID}${
-                camp.CampaignWikiHomeSlug ? `/${camp.CampaignWikiHomeSlug}` : ''
-              }`}
+              to={`/wiki/${camp.CampaignID}`}
               className="btn-card-wiki"
               style={wikiDynamicStyle}
               onClick={(e) => {

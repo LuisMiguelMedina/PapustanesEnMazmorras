@@ -1,6 +1,7 @@
 // Auto-generated canonical seed for Back To The Future Lore Wiki
 // Complying with Constitution_Brendup.md (Models as pure data, Spanish UI content).
 import { WikiArticleBase, WikiCategoryBase } from '../models/Wiki/WikiModels';
+import { BTTF_SESSIONS_SEED } from './bttf-sessions.seed';
 
 export const BTTF_CATEGORIES_SEED: WikiCategoryBase[] = [
   {
@@ -32,6 +33,11 @@ export const BTTF_CATEGORIES_SEED: WikiCategoryBase[] = [
     "CategoryID": "categoria-lore",
     "CategoryName": "Categoría:Lore",
     "ArticleCount": 2
+  },
+  {
+    "CategoryID": "categoria-historial-de-sesiones",
+    "CategoryName": "Categoría:Historial de Sesiones",
+    "ArticleCount": BTTF_SESSIONS_SEED.length
   }
 ];
 
@@ -782,5 +788,6 @@ export const BTTF_WIKI_SEED: WikiArticleBase[] = [
     "ArticleIsRedirect": false,
     "ArticleRedirectTarget": null,
     "LastModified": "2026-04-23"
-  }
+  },
+  ...BTTF_SESSIONS_SEED
 ];
