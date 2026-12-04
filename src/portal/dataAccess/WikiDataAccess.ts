@@ -411,6 +411,97 @@ export class WikiDataAccess {
   }
 
   /**
+   * Renames a folder/category across all articles in a campaign and persists in localStorage.
+   */
+  public static RenameCategory(
+    campaignID: string,
+    oldFolderName: string,
+    newFolderName: string,
+  ): ResponseObject<boolean> {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) {
+        return {
+          CodeNumber: 500,
+          CodeName: 'InternalServerError',
+          Message: 'LocalStorage no disponible.',
+          ErrorNumber: 500,
+          ServerName: 'local-portal',
+          Result: false,
+        };
+      }
+
+      const cleanOld = oldFolderName.replace(/^Categor[ií]a:\s*/i, '').trim();
+      const cleanNew = newFolderName.replace(/^Categor[ií]a:\s*/i, '').trim();
+
+      if (!cleanOld || !cleanNew || cleanOld === cleanNew) {
+        return {
+          CodeNumber: 400,
+          CodeName: 'BadRequest',
+          Message: 'El nuevo nombre de la carpeta no es válido.',
+          ErrorNumber: 400,
+          ServerName: 'local-portal',
+          Result: false,
+        };
+      }
+
+      const storageKey = `wiki_custom_articles_${campaignID}`;
+      const existing = this.getArticlesForCampaign(campaignID);
+      let modifiedCount = 0;
+
+      const updatedList = existing.map((art) => {
+        if (art.ArticleIsRedirect) return art;
+
+        if ((!art.ArticleCategories || art.ArticleCategories.length === 0) && cleanOld === 'General') {
+          modifiedCount += 1;
+          return {
+            ...art,
+            ArticleCategories: [`Categoría:${cleanNew}`],
+          };
+        }
+
+        let changed = false;
+        const nextCategories = (art.ArticleCategories || []).map((cat) => {
+          const cleanCat = cat.replace(/^Categor[ií]a:\s*/i, '').trim();
+          if (cleanCat === cleanOld) {
+            changed = true;
+            return /^Categor[ií]a:/i.test(cat) ? `Categoría:${cleanNew}` : cleanNew;
+          }
+          return cat;
+        });
+
+        if (!changed) return art;
+        modifiedCount += 1;
+        return {
+          ...art,
+          ArticleCategories: Array.from(new Set(nextCategories)),
+        };
+      });
+
+      if (modifiedCount > 0) {
+        localStorage.setItem(storageKey, JSON.stringify(updatedList));
+      }
+
+      return {
+        CodeNumber: 200,
+        CodeName: 'OK',
+        Message: `Carpeta renombrada en ${modifiedCount} artículo(s).`,
+        ErrorNumber: null,
+        ServerName: 'local-portal',
+        Result: true,
+      };
+    } catch {
+      return {
+        CodeNumber: 500,
+        CodeName: 'InternalServerError',
+        Message: 'Error al renombrar la carpeta.',
+        ErrorNumber: 500,
+        ServerName: 'local-portal',
+        Result: false,
+      };
+    }
+  }
+
+  /**
    * Clears custom local overrides for an article and restores the original seed content.
    */
   public static ResetArticleContent(campaignID: string, articleSlug: string): boolean {

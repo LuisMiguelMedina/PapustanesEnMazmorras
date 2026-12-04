@@ -296,7 +296,102 @@
           }
         }
 
-        &.open > .folder-toggle-btn {
+        .folder-row-wrapper {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+
+          .folder-toggle-btn {
+            flex: 1;
+            min-width: 0;
+          }
+
+          .folder-edit-btn {
+            flex-shrink: 0;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fcd34d;
+            border-radius: 5px;
+            width: 30px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+
+            &:hover {
+              background: rgba(245, 158, 11, 0.25);
+              border-color: #f59e0b;
+              color: #ffffff;
+            }
+          }
+        }
+
+        .folder-rename-row {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 4px 6px;
+          background: rgba(0, 255, 255, 0.08);
+          border: 1px solid #00ffff;
+          border-radius: 5px;
+
+          .folder-icon {
+            font-size: 0.85rem;
+            color: #00ffff;
+            flex-shrink: 0;
+          }
+
+          .folder-rename-input {
+            flex: 1;
+            min-width: 0;
+            background: rgba(8, 10, 16, 0.85);
+            border: 1px solid rgba(0, 255, 255, 0.35);
+            border-radius: 3px;
+            color: #ffffff;
+            padding: 3px 6px;
+            font-family: var(--font-mono, monospace);
+            font-size: 0.8rem;
+            outline: none;
+          }
+
+          .folder-rename-action {
+            flex-shrink: 0;
+            border: none;
+            border-radius: 3px;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            cursor: pointer;
+
+            &.save {
+              background: rgba(16, 185, 129, 0.25);
+              color: #34d399;
+
+              &:hover {
+                background: #10b981;
+                color: #0c0e14;
+              }
+            }
+
+            &.cancel {
+              background: rgba(239, 68, 68, 0.2);
+              color: #f87171;
+
+              &:hover {
+                background: #ef4444;
+                color: #ffffff;
+              }
+            }
+          }
+        }
+
+        &.open > .folder-row-wrapper > .folder-toggle-btn {
           background: rgba(0, 255, 255, 0.12);
           border-color: rgba(0, 255, 255, 0.4);
           color: #00ffff;

@@ -101,6 +101,17 @@ export const WikiArticleView: FC = () => {
         onSearchChange={setSearchQuery}
         onSelectCategory={setSelectedCategory}
         onNewArticle={isDebug ? () => setIsNewArticleOpen(true) : undefined}
+        isDebug={isDebug}
+        onRenameFolder={
+          isDebug
+            ? (oldName, newName) => {
+                const res = WikiDataAccess.RenameCategory(campaignID, oldName, newName);
+                if (res.CodeNumber === 200) {
+                  refresh();
+                }
+              }
+            : undefined
+        }
       />
 
       <main className="wiki-main-viewport">
