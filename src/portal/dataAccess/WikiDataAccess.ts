@@ -91,6 +91,17 @@ export class WikiDataAccess {
           }
         }
 
+        // Filter out deleted articles
+        const deletedKey = `wiki_deleted_slugs_${campaignID}`;
+        const deletedRaw = localStorage.getItem(deletedKey);
+        if (deletedRaw) {
+          const deletedSlugs: string[] = JSON.parse(deletedRaw);
+          if (Array.isArray(deletedSlugs) && deletedSlugs.length > 0) {
+            const deletedSet = new Set(deletedSlugs);
+            baseArticles = baseArticles.filter((a) => !deletedSet.has(a.ArticleSlug));
+          }
+        }
+
         // Apply any single article content override
         baseArticles = baseArticles.map((art) => {
           const overrideKey = `wiki_override_${campaignID}_${art.ArticleSlug}`;
@@ -481,6 +492,13 @@ export class WikiDataAccess {
         localStorage.setItem(storageKey, JSON.stringify(updatedList));
       }
 
+      // Sync custom folder order if present
+      const currentOrder = this.GetFolderOrder(campaignID);
+      if (currentOrder.length > 0) {
+        const nextOrder = currentOrder.map((f) => (f === cleanOld ? cleanNew : f));
+        this.SaveFolderOrder(campaignID, Array.from(new Set(nextOrder)));
+      }
+
       return {
         CodeNumber: 200,
         CodeName: 'OK',
@@ -498,6 +516,238 @@ export class WikiDataAccess {
         ServerName: 'local-portal',
         Result: false,
       };
+    }
+  }
+
+  /**
+   * Deletes a folder/category: removes the category from multi-category articles
+   * and deletes articles that only belonged to that folder (persisted in localStorage).
+   */
+  public static DeleteCategory(
+    campaignID: string,
+    folderName: string,
+  ): ResponseObject<boolean> {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) {
+        return {
+          CodeNumber: 500,
+          CodeName: 'InternalServerError',
+          Message: 'LocalStorage no disponible.',
+          ErrorNumber: 500,
+          ServerName: 'local-portal',
+          Result: false,
+        };
+      }
+
+      const cleanTarget = folderName.replace(/^Categor[ií]a:\s*/i, '').trim();
+      if (!cleanTarget) {
+        return {
+          CodeNumber: 400,
+          CodeName: 'BadRequest',
+          Message: 'Nombre de carpeta inválido.',
+          ErrorNumber: 400,
+          ServerName: 'local-portal',
+          Result: false,
+        };
+      }
+
+      const storageKey = `wiki_custom_articles_${campaignID}`;
+      const existing = this.getArticlesForCampaign(campaignID);
+
+      const updatedList: WikiArticleBase[] = [];
+      for (const art of existing) {
+        if (art.ArticleIsRedirect) {
+          updatedList.push(art);
+          continue;
+        }
+
+        const cats = art.ArticleCategories || [];
+        if (cats.length === 0) {
+          if (cleanTarget === 'General') {
+            continue;
+          }
+          updatedList.push(art);
+          continue;
+        }
+
+        const remainingCats = cats.filter(
+          (cat) => cat.replace(/^Categor[ií]a:\s*/i, '').trim() !== cleanTarget,
+        );
+
+        if (remainingCats.length === 0) {
+          // Article belonged solely to the deleted folder
+          continue;
+        }
+
+        updatedList.push({
+          ...art,
+          ArticleCategories: remainingCats,
+        });
+      }
+
+      // Note: getArticlesForCampaign merges base seeds with customList by slug,
+      // so we store a hidden deleted-slugs list or mark them?
+      // Wait: getArticlesForCampaign only merges, it doesn't hide base seeds unless we track deleted slugs!
+      const deletedKey = `wiki_deleted_slugs_${campaignID}`;
+      const prevDeleted: string[] = JSON.parse(localStorage.getItem(deletedKey) || '[]');
+      const keptSlugs = new Set(updatedList.map((a) => a.ArticleSlug));
+      const newlyDeleted = existing
+        .filter((a) => !keptSlugs.has(a.ArticleSlug))
+        .map((a) => a.ArticleSlug);
+      const mergedDeleted = Array.from(new Set([...prevDeleted, ...newlyDeleted]));
+
+      localStorage.setItem(deletedKey, JSON.stringify(mergedDeleted));
+      localStorage.setItem(storageKey, JSON.stringify(updatedList));
+
+      // Also remove from custom folder order if present
+      const currentOrder = this.GetFolderOrder(campaignID);
+      if (currentOrder.length > 0) {
+        this.SaveFolderOrder(
+          campaignID,
+          currentOrder.filter((f) => f !== cleanTarget),
+        );
+      }
+
+      return {
+        CodeNumber: 200,
+        CodeName: 'OK',
+        Message: `Carpeta '${cleanTarget}' eliminada correctamente.`,
+        ErrorNumber: null,
+        ServerName: 'local-portal',
+        Result: true,
+      };
+    } catch {
+      return {
+        CodeNumber: 500,
+        CodeName: 'InternalServerError',
+        Message: 'Error al eliminar la carpeta.',
+        ErrorNumber: 500,
+        ServerName: 'local-portal',
+        Result: false,
+      };
+    }
+  }
+
+  /**
+   * Duplicates a folder/category and its articles under a unique "(Copia)" name.
+   */
+  public static DuplicateCategory(
+    campaignID: string,
+    folderName: string,
+  ): ResponseObject<string> {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) {
+        return {
+          CodeNumber: 500,
+          CodeName: 'InternalServerError',
+          Message: 'LocalStorage no disponible.',
+          ErrorNumber: 500,
+          ServerName: 'local-portal',
+          Result: null,
+        };
+      }
+
+      const cleanSource = folderName.replace(/^Categor[ií]a:\s*/i, '').trim();
+      const existing = this.getArticlesForCampaign(campaignID);
+
+      // Find unique copy folder name
+      const existingFolderNames = new Set<string>();
+      existing.forEach((art) => {
+        if (art.ArticleIsRedirect) return;
+        const cats = art.ArticleCategories.length > 0 ? art.ArticleCategories : ['General'];
+        cats.forEach((c) => existingFolderNames.add(c.replace(/^Categor[ií]a:\s*/i, '').trim()));
+      });
+
+      let newFolderName = `${cleanSource} (Copia)`;
+      let counter = 2;
+      while (existingFolderNames.has(newFolderName)) {
+        newFolderName = `${cleanSource} (Copia ${counter})`;
+        counter += 1;
+      }
+
+      const copySlugSuffix = newFolderName
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+      const sourceArticles = existing.filter((art) => {
+        if (art.ArticleIsRedirect) return false;
+        const cats = art.ArticleCategories.length > 0 ? art.ArticleCategories : ['General'];
+        return cats.some((c) => c.replace(/^Categor[ií]a:\s*/i, '').trim() === cleanSource);
+      });
+
+      const clonedArticles: WikiArticleBase[] = sourceArticles.map((art, idx) => ({
+        ...art,
+        ArticleID: `${art.ArticleID}_copy_${Date.now()}_${idx}`,
+        ArticleSlug: `${art.ArticleSlug}-${copySlugSuffix}`,
+        ArticleCategories: [`Categoría:${newFolderName}`],
+        ArticleAliases: [],
+      }));
+
+      const storageKey = `wiki_custom_articles_${campaignID}`;
+      const updatedList = [...existing, ...clonedArticles];
+      localStorage.setItem(storageKey, JSON.stringify(updatedList));
+
+      // Insert right after source folder in custom order if an order exists
+      const currentOrder = this.GetFolderOrder(campaignID);
+      if (currentOrder.length > 0) {
+        const idx = currentOrder.indexOf(cleanSource);
+        const nextOrder = [...currentOrder];
+        if (idx !== -1) {
+          nextOrder.splice(idx + 1, 0, newFolderName);
+        } else {
+          nextOrder.push(newFolderName);
+        }
+        this.SaveFolderOrder(campaignID, nextOrder);
+      }
+
+      return {
+        CodeNumber: 201,
+        CodeName: 'Created',
+        Message: `Carpeta duplicada como '${newFolderName}'.`,
+        ErrorNumber: null,
+        ServerName: 'local-portal',
+        Result: newFolderName,
+      };
+    } catch {
+      return {
+        CodeNumber: 500,
+        CodeName: 'InternalServerError',
+        Message: 'Error al duplicar la carpeta.',
+        ErrorNumber: 500,
+        ServerName: 'local-portal',
+        Result: null,
+      };
+    }
+  }
+
+  /**
+   * Retrieves the persisted folder display order from localStorage.
+   */
+  public static GetFolderOrder(campaignID: string): string[] {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return [];
+      const raw = localStorage.getItem(`wiki_folder_order_${campaignID}`);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Persists the folder display order in localStorage.
+   */
+  public static SaveFolderOrder(campaignID: string, order: string[]): boolean {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return false;
+      localStorage.setItem(`wiki_folder_order_${campaignID}`, JSON.stringify(order));
+      return true;
+    } catch {
+      return false;
     }
   }
 

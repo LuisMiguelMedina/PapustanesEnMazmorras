@@ -88,6 +88,14 @@ export const WikiArticleView: FC = () => {
       .slice(0, 3);
   }, [articles, currentArticle]);
 
+  const [folderOrder, setFolderOrder] = useState<string[]>(() =>
+    WikiDataAccess.GetFolderOrder(campaignID),
+  );
+
+  useEffect(() => {
+    setFolderOrder(WikiDataAccess.GetFolderOrder(campaignID));
+  }, [campaignID]);
+
   return (
     <div className="wiki-view-container">
       <WikiSidebar
@@ -102,13 +110,45 @@ export const WikiArticleView: FC = () => {
         onSelectCategory={setSelectedCategory}
         onNewArticle={isDebug ? () => setIsNewArticleOpen(true) : undefined}
         isDebug={isDebug}
+        folderOrder={folderOrder}
         onRenameFolder={
           isDebug
             ? (oldName, newName) => {
                 const res = WikiDataAccess.RenameCategory(campaignID, oldName, newName);
                 if (res.CodeNumber === 200) {
+                  setFolderOrder(WikiDataAccess.GetFolderOrder(campaignID));
                   refresh();
                 }
+              }
+            : undefined
+        }
+        onDeleteFolder={
+          isDebug
+            ? (folderName) => {
+                const res = WikiDataAccess.DeleteCategory(campaignID, folderName);
+                if (res.CodeNumber === 200) {
+                  setFolderOrder(WikiDataAccess.GetFolderOrder(campaignID));
+                  refresh();
+                }
+              }
+            : undefined
+        }
+        onDuplicateFolder={
+          isDebug
+            ? (folderName) => {
+                const res = WikiDataAccess.DuplicateCategory(campaignID, folderName);
+                if (res.CodeNumber === 201) {
+                  setFolderOrder(WikiDataAccess.GetFolderOrder(campaignID));
+                  refresh();
+                }
+              }
+            : undefined
+        }
+        onReorderFolders={
+          isDebug
+            ? (newOrder) => {
+                WikiDataAccess.SaveFolderOrder(campaignID, newOrder);
+                setFolderOrder(newOrder);
               }
             : undefined
         }
