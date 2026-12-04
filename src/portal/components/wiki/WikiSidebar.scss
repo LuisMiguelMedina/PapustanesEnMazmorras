@@ -229,32 +229,89 @@
       }
     }
 
-    .category-filter-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 1.25rem;
+    .folder-tree-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
 
-      .category-pill {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: #8fa0c0;
-        font-size: 0.72rem;
-        padding: 3px 8px;
-        border-radius: 3px;
-        cursor: pointer;
-        transition: all 0.2s ease;
+      .folder-tree-item {
+        margin-bottom: 4px;
 
-        &:hover {
-          color: #ffffff;
-          border-color: rgba(0, 255, 255, 0.4);
+        .folder-toggle-btn {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 7px 10px;
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid rgba(255, 255, 255, 0.07);
+          border-radius: 5px;
+          color: #cfd8ec;
+          font-family: var(--font-mono, monospace);
+          font-size: 0.82rem;
+          font-weight: 600;
+          text-align: left;
+          cursor: pointer;
+          transition: all 0.18s ease;
+
+          .folder-chevron {
+            font-size: 0.65rem;
+            color: #6b7b9c;
+            width: 10px;
+            text-align: center;
+            flex-shrink: 0;
+          }
+
+          .folder-icon {
+            font-size: 0.85rem;
+            color: #00cccc;
+            flex-shrink: 0;
+          }
+
+          .folder-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          .folder-count {
+            font-size: 0.7rem;
+            color: #7c8db0;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 1px 6px;
+            border-radius: 10px;
+            flex-shrink: 0;
+          }
+
+          &:hover {
+            background: rgba(0, 255, 255, 0.08);
+            border-color: rgba(0, 255, 255, 0.3);
+            color: #ffffff;
+
+            .folder-chevron,
+            .folder-icon {
+              color: #00ffff;
+            }
+          }
         }
 
-        &.active {
-          background: rgba(0, 255, 255, 0.2);
-          border-color: #00ffff;
+        &.open > .folder-toggle-btn {
+          background: rgba(0, 255, 255, 0.12);
+          border-color: rgba(0, 255, 255, 0.4);
           color: #00ffff;
-          font-weight: 600;
+
+          .folder-chevron,
+          .folder-icon {
+            color: #00ffff;
+          }
+        }
+
+        .folder-children {
+          margin-top: 4px;
+          margin-left: 14px;
+          padding-left: 8px;
+          border-left: 1px dashed rgba(0, 255, 255, 0.22);
         }
       }
     }

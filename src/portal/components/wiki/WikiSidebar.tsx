@@ -1,4 +1,4 @@
-import { FC, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CampaignBase } from '../../models/Campaigns/CampaignModels';
 import { WikiArticleBase, WikiCategoryBase } from '../../models/Wiki/WikiModels';
@@ -19,17 +19,43 @@ export interface WikiSidebarProps {
 
 export const WikiSidebar: FC<WikiSidebarProps> = ({
   campaign,
-  categories,
   articles,
   activeSlug,
-  selectedCategory,
   searchQuery,
   searchResults,
   onSearchChange,
-  onSelectCategory,
   onNewArticle,
 }) => {
   const [showSearchDropdown, setShowSearchDropdown] = useState<boolean>(false);
+
+  // Group articles by clean category name (folders)
+  const folders = useMemo(() => {
+    const map = new Map<string, WikiArticleBase[]>();
+
+    articles.forEach((art) => {
+      if (art.ArticleIsRedirect) return;
+      const cats = art.ArticleCategories.length > 0 ? art.ArticleCategories : ['General'];
+      cats.forEach((cat) => {
+        const cleanCat = cat.replace(/^Categor[ií]a:\s*/i, '').trim() || 'General';
+        if (!map.has(cleanCat)) {
+          map.set(cleanCat, []);
+        }
+        map.get(cleanCat)!.push(art);
+      });
+    });
+
+    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [articles]);
+
+  // All folders closed by default, showing only parent folders
+  const [openFolders, setOpenFolders] = useState<Record<string, boolean>>({});
+
+  const toggleFolder = (folderName: string) => {
+    setOpenFolders((prev) => ({
+      ...prev,
+      [folderName]: !prev[folderName],
+    }));
+  };
 
   return (
     <aside className="wiki-sidebar" aria-label="Navegación de la Wiki">
@@ -111,42 +137,42 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
       </div>
 
       <div className="sidebar-scroll-area">
-        <div className="nav-section-title">Filtrar por Categoría</div>
-        <div className="category-filter-list">
-          <button
-            type="button"
-            className={`category-pill ${selectedCategory === null ? 'active' : ''}`}
-            onClick={() => onSelectCategory(null)}
-          >
-            Todas ({articles.length})
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.CategoryID}
-              type="button"
-              className={`category-pill ${selectedCategory === cat.CategoryName ? 'active' : ''}`}
-              onClick={() =>
-                onSelectCategory(selectedCategory === cat.CategoryName ? null : cat.CategoryName)
-              }
-            >
-              {cat.CategoryName}
-            </button>
-          ))}
-        </div>
-
-        <div className="nav-section-title">Expedientes & Artículos</div>
-        <ul className="article-nav-list">
-          {articles.map((art) => {
-            const isActive = activeSlug === art.ArticleSlug;
+        <div className="nav-section-title">Archivos &amp; Carpetas</div>
+        <ul className="folder-tree-list">
+          {folders.map(([folderName, folderArticles]) => {
+            const isOpen = !!openFolders[folderName];
             return (
-              <li key={art.ArticleID}>
-                <Link
-                  to={`/wiki/${art.CampaignID}/${art.ArticleSlug}`}
-                  className={isActive ? 'active' : ''}
+              <li key={folderName} className={`folder-tree-item ${isOpen ? 'open' : ''}`}>
+                <button
+                  type="button"
+                  className="folder-toggle-btn"
+                  onClick={() => toggleFolder(folderName)}
+                  aria-expanded={isOpen}
                 >
-                  <i className={isActive ? 'fas fa-chevron-right' : 'far fa-file-lines'} />
-                  <span>{art.ArticleTitle}</span>
-                </Link>
+                  <i className={`fas ${isOpen ? 'fa-chevron-down' : 'fa-chevron-right'} folder-chevron`} />
+                  <i className={`fas ${isOpen ? 'fa-folder-open' : 'fa-folder'} folder-icon`} />
+                  <span className="folder-name">{folderName}</span>
+                  <span className="folder-count">{folderArticles.length}</span>
+                </button>
+
+                {isOpen && (
+                  <ul className="article-nav-list folder-children">
+                    {folderArticles.map((art) => {
+                      const isActive = activeSlug === art.ArticleSlug;
+                      return (
+                        <li key={art.ArticleID}>
+                          <Link
+                            to={`/wiki/${art.CampaignID}/${art.ArticleSlug}`}
+                            className={isActive ? 'active' : ''}
+                          >
+                            <i className={isActive ? 'fas fa-chevron-right' : 'far fa-file-lines'} />
+                            <span>{art.ArticleTitle}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </li>
             );
           })}
