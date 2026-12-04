@@ -21,13 +21,15 @@ export interface WikiSidebarProps {
   onDeleteFolder?: (folderName: string) => void;
   onDuplicateFolder?: (folderName: string) => void;
   onReorderFolders?: (newOrder: string[]) => void;
+  onRenameArticle?: (articleSlug: string, newTitle: string) => void;
+  onDeleteArticle?: (articleSlug: string) => void;
+  onDuplicateArticle?: (articleSlug: string) => void;
+  onMoveArticleToFolder?: (articleSlug: string, fromFolder: string, toFolder: string) => void;
 }
 
-interface FolderContextMenuState {
-  folderName: string;
-  x: number;
-  y: number;
-}
+type ContextMenuState =
+  | { kind: 'folder'; folderName: string; x: number; y: number }
+  | { kind: 'article'; article: WikiArticleBase; folderName: string; x: number; y: number };
 
 export const WikiSidebar: FC<WikiSidebarProps> = ({
   campaign,
@@ -43,6 +45,10 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
   onDeleteFolder,
   onDuplicateFolder,
   onReorderFolders,
+  onRenameArticle,
+  onDeleteArticle,
+  onDuplicateArticle,
+  onMoveArticleToFolder,
 }) => {
   const [showSearchDropdown, setShowSearchDropdown] = useState<boolean>(false);
 
@@ -84,8 +90,11 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
   const [openFolders, setOpenFolders] = useState<Record<string, boolean>>({});
   const [editingFolder, setEditingFolder] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState<string>('');
-  const [contextMenu, setContextMenu] = useState<FolderContextMenuState | null>(null);
+  const [editingArticleKey, setEditingArticleKey] = useState<string | null>(null);
+  const [articleRenameValue, setArticleRenameValue] = useState<string>('');
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [draggedFolder, setDraggedFolder] = useState<string | null>(null);
+  const [draggedArticle, setDraggedArticle] = useState<{ slug: string; fromFolder: string } | null>(null);
   const [dragOverFolder, setDragOverFolder] = useState<string | null>(null);
 
   useEffect(() => {
@@ -135,7 +144,37 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
     setRenameValue('');
   };
 
+  const startArticleRename = (folderName: string, article: WikiArticleBase) => {
+    setEditingArticleKey(`${folderName}::${article.ArticleSlug}`);
+    setArticleRenameValue(article.ArticleTitle);
+    setContextMenu(null);
+  };
+
+  const cancelArticleRename = () => {
+    setEditingArticleKey(null);
+    setArticleRenameValue('');
+  };
+
+  const commitArticleRename = (article: WikiArticleBase) => {
+    const trimmed = articleRenameValue.trim();
+    if (trimmed && trimmed !== article.ArticleTitle && onRenameArticle) {
+      onRenameArticle(article.ArticleSlug, trimmed);
+    }
+    setEditingArticleKey(null);
+    setArticleRenameValue('');
+  };
+
   const handleFolderDrop = (targetFolder: string) => {
+    if (draggedArticle) {
+      if (draggedArticle.fromFolder !== targetFolder && onMoveArticleToFolder) {
+        onMoveArticleToFolder(draggedArticle.slug, draggedArticle.fromFolder, targetFolder);
+        setOpenFolders((prev) => ({ ...prev, [targetFolder]: true }));
+      }
+      setDraggedArticle(null);
+      setDragOverFolder(null);
+      return;
+    }
+
     if (!draggedFolder || draggedFolder === targetFolder || !onReorderFolders) {
       setDraggedFolder(null);
       setDragOverFolder(null);
@@ -245,19 +284,21 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
             const isOpen = !!openFolders[folderName];
             const isEditing = editingFolder === folderName;
             const isDragging = draggedFolder === folderName;
-            const isDragOver = dragOverFolder === folderName && draggedFolder !== folderName;
+            const isDragOverFolder = dragOverFolder === folderName && draggedFolder !== folderName && !draggedArticle;
+            const isDragOverArticle =
+              dragOverFolder === folderName && !!draggedArticle && draggedArticle.fromFolder !== folderName;
             return (
               <li
                 key={folderName}
-                className={`folder-tree-item ${isOpen ? 'open' : ''} ${isDragging ? 'dragging' : ''} ${isDragOver ? 'drag-over' : ''}`}
-                draggable={isDebug && !isEditing}
+                className={`folder-tree-item ${isOpen ? 'open' : ''} ${isDragging ? 'dragging' : ''} ${isDragOverFolder ? 'drag-over' : ''} ${isDragOverArticle ? 'drag-over-article' : ''}`}
+                draggable={isDebug && !isEditing && !editingArticleKey}
                 onDragStart={(e) => {
-                  if (!isDebug || isEditing) return;
+                  if (!isDebug || isEditing || editingArticleKey) return;
                   setDraggedFolder(folderName);
                   e.dataTransfer.effectAllowed = 'move';
                 }}
                 onDragOver={(e) => {
-                  if (!isDebug || !draggedFolder) return;
+                  if (!isDebug || (!draggedFolder && !draggedArticle)) return;
                   e.preventDefault();
                   e.dataTransfer.dropEffect = 'move';
                   if (dragOverFolder !== folderName) {
@@ -272,10 +313,12 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
                 onDrop={(e) => {
                   if (!isDebug) return;
                   e.preventDefault();
+                  e.stopPropagation();
                   handleFolderDrop(folderName);
                 }}
                 onDragEnd={() => {
                   setDraggedFolder(null);
+                  setDraggedArticle(null);
                   setDragOverFolder(null);
                 }}
               >
@@ -319,9 +362,10 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
                       e.preventDefault();
                       e.stopPropagation();
                       setContextMenu({
+                        kind: 'folder',
                         folderName,
-                        x: Math.min(e.clientX, window.innerWidth - 200),
-                        y: Math.min(e.clientY, window.innerHeight - 150),
+                        x: Math.min(e.clientX, window.innerWidth - 210),
+                        y: Math.min(e.clientY, window.innerHeight - 160),
                       });
                     }}
                   >
@@ -349,15 +393,89 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
                   <ul className="article-nav-list folder-children">
                     {folderArticles.map((art) => {
                       const isActive = activeSlug === art.ArticleSlug;
+                      const artKey = `${folderName}::${art.ArticleSlug}`;
+                      const isEditingArticle = editingArticleKey === artKey;
+                      const isDraggingThisArticle =
+                        draggedArticle?.slug === art.ArticleSlug &&
+                        draggedArticle?.fromFolder === folderName;
+
                       return (
-                        <li key={art.ArticleID}>
-                          <Link
-                            to={`/wiki/${art.CampaignID}/${art.ArticleSlug}`}
-                            className={isActive ? 'active' : ''}
-                          >
-                            <i className={isActive ? 'fas fa-chevron-right' : 'far fa-file-lines'} />
-                            <span>{art.ArticleTitle}</span>
-                          </Link>
+                        <li
+                          key={art.ArticleID}
+                          className={isDraggingThisArticle ? 'dragging-article' : ''}
+                          draggable={isDebug && !isEditingArticle}
+                          onDragStart={(e) => {
+                            if (!isDebug || isEditingArticle) return;
+                            e.stopPropagation();
+                            setDraggedFolder(null);
+                            setDraggedArticle({ slug: art.ArticleSlug, fromFolder: folderName });
+                            e.dataTransfer.effectAllowed = 'move';
+                          }}
+                          onDragEnd={(e) => {
+                            e.stopPropagation();
+                            setDraggedArticle(null);
+                            setDragOverFolder(null);
+                          }}
+                          onContextMenu={(e) => {
+                            if (!isDebug || isEditingArticle) return;
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setContextMenu({
+                              kind: 'article',
+                              article: art,
+                              folderName,
+                              x: Math.min(e.clientX, window.innerWidth - 210),
+                              y: Math.min(e.clientY, window.innerHeight - 160),
+                            });
+                          }}
+                        >
+                          {isEditingArticle ? (
+                            <div className="folder-rename-row article-rename-row">
+                              <i className="far fa-file-lines folder-icon" />
+                              <input
+                                type="text"
+                                className="folder-rename-input"
+                                value={articleRenameValue}
+                                autoFocus
+                                onChange={(e) => setArticleRenameValue(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') commitArticleRename(art);
+                                  if (e.key === 'Escape') cancelArticleRename();
+                                }}
+                                aria-label={`Renombrar artículo ${art.ArticleTitle}`}
+                              />
+                              <button
+                                type="button"
+                                className="folder-rename-action save"
+                                onClick={() => commitArticleRename(art)}
+                                title="Guardar título"
+                              >
+                                <i className="fas fa-check" />
+                              </button>
+                              <button
+                                type="button"
+                                className="folder-rename-action cancel"
+                                onClick={cancelArticleRename}
+                                title="Cancelar"
+                              >
+                                <i className="fas fa-times" />
+                              </button>
+                            </div>
+                          ) : (
+                            <Link
+                              to={`/wiki/${art.CampaignID}/${art.ArticleSlug}`}
+                              className={isActive ? 'active' : ''}
+                              title={
+                                isDebug
+                                  ? 'Clic derecho para opciones · Arrastrar a otra carpeta para mover'
+                                  : undefined
+                              }
+                            >
+                              {isDebug && <i className="fas fa-grip-vertical article-drag-handle" />}
+                              <i className={isActive ? 'fas fa-chevron-right' : 'far fa-file-lines'} />
+                              <span>{art.ArticleTitle}</span>
+                            </Link>
+                          )}
                         </li>
                       );
                     })}
@@ -376,48 +494,98 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
           role="menu"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="context-menu-header">
-            <i className="fas fa-folder me-2" />
-            <span>{contextMenu.folderName}</span>
-          </div>
-          {onRenameFolder && (
-            <button
-              type="button"
-              className="context-menu-item"
-              onClick={() => startRename(contextMenu.folderName)}
-            >
-              <i className="fas fa-pen" />
-              <span>Cambiar nombre</span>
-            </button>
-          )}
-          {onDuplicateFolder && (
-            <button
-              type="button"
-              className="context-menu-item"
-              onClick={() => {
-                onDuplicateFolder(contextMenu.folderName);
-                setContextMenu(null);
-              }}
-            >
-              <i className="fas fa-copy" />
-              <span>Duplicar carpeta</span>
-            </button>
-          )}
-          {onDeleteFolder && (
-            <button
-              type="button"
-              className="context-menu-item danger"
-              onClick={() => {
-                const target = contextMenu.folderName;
-                setContextMenu(null);
-                if (window.confirm(`¿Eliminar la carpeta "${target}"?`)) {
-                  onDeleteFolder(target);
-                }
-              }}
-            >
-              <i className="fas fa-trash" />
-              <span>Eliminar carpeta</span>
-            </button>
+          {contextMenu.kind === 'folder' ? (
+            <>
+              <div className="context-menu-header">
+                <i className="fas fa-folder me-2" />
+                <span>{contextMenu.folderName}</span>
+              </div>
+              {onRenameFolder && (
+                <button
+                  type="button"
+                  className="context-menu-item"
+                  onClick={() => startRename(contextMenu.folderName)}
+                >
+                  <i className="fas fa-pen" />
+                  <span>Cambiar nombre</span>
+                </button>
+              )}
+              {onDuplicateFolder && (
+                <button
+                  type="button"
+                  className="context-menu-item"
+                  onClick={() => {
+                    onDuplicateFolder(contextMenu.folderName);
+                    setContextMenu(null);
+                  }}
+                >
+                  <i className="fas fa-copy" />
+                  <span>Duplicar carpeta</span>
+                </button>
+              )}
+              {onDeleteFolder && (
+                <button
+                  type="button"
+                  className="context-menu-item danger"
+                  onClick={() => {
+                    const target = contextMenu.folderName;
+                    setContextMenu(null);
+                    if (window.confirm(`¿Eliminar la carpeta "${target}"?`)) {
+                      onDeleteFolder(target);
+                    }
+                  }}
+                >
+                  <i className="fas fa-trash" />
+                  <span>Eliminar carpeta</span>
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="context-menu-header">
+                <i className="far fa-file-lines me-2" />
+                <span>{contextMenu.article.ArticleTitle}</span>
+              </div>
+              {onRenameArticle && (
+                <button
+                  type="button"
+                  className="context-menu-item"
+                  onClick={() => startArticleRename(contextMenu.folderName, contextMenu.article)}
+                >
+                  <i className="fas fa-pen" />
+                  <span>Cambiar nombre</span>
+                </button>
+              )}
+              {onDuplicateArticle && (
+                <button
+                  type="button"
+                  className="context-menu-item"
+                  onClick={() => {
+                    onDuplicateArticle(contextMenu.article.ArticleSlug);
+                    setContextMenu(null);
+                  }}
+                >
+                  <i className="fas fa-copy" />
+                  <span>Duplicar artículo</span>
+                </button>
+              )}
+              {onDeleteArticle && (
+                <button
+                  type="button"
+                  className="context-menu-item danger"
+                  onClick={() => {
+                    const art = contextMenu.article;
+                    setContextMenu(null);
+                    if (window.confirm(`¿Eliminar el artículo "${art.ArticleTitle}"?`)) {
+                      onDeleteArticle(art.ArticleSlug);
+                    }
+                  }}
+                >
+                  <i className="fas fa-trash" />
+                  <span>Eliminar artículo</span>
+                </button>
+              )}
+            </>
           )}
         </div>
       )}

@@ -152,6 +152,54 @@ export const WikiArticleView: FC = () => {
               }
             : undefined
         }
+        onRenameArticle={
+          isDebug
+            ? (articleSlugToRename, newTitle) => {
+                const res = WikiDataAccess.RenameArticle(campaignID, articleSlugToRename, newTitle);
+                if (res.CodeNumber === 200) {
+                  refresh();
+                }
+              }
+            : undefined
+        }
+        onDuplicateArticle={
+          isDebug
+            ? (articleSlugToDup) => {
+                const res = WikiDataAccess.DuplicateArticle(campaignID, articleSlugToDup);
+                if (res.CodeNumber === 201) {
+                  refresh();
+                }
+              }
+            : undefined
+        }
+        onDeleteArticle={
+          isDebug
+            ? (articleSlugToDel) => {
+                const res = WikiDataAccess.DeleteArticle(campaignID, articleSlugToDel);
+                if (res.CodeNumber === 200) {
+                  refresh();
+                  if (currentArticle?.ArticleSlug === articleSlugToDel) {
+                    navigate(`/wiki/${campaignID}`);
+                  }
+                }
+              }
+            : undefined
+        }
+        onMoveArticleToFolder={
+          isDebug
+            ? (movedSlug, fromFolder, toFolder) => {
+                const res = WikiDataAccess.MoveArticleToCategory(
+                  campaignID,
+                  movedSlug,
+                  fromFolder,
+                  toFolder,
+                );
+                if (res.CodeNumber === 200) {
+                  refresh();
+                }
+              }
+            : undefined
+        }
       />
 
       <main className="wiki-main-viewport">

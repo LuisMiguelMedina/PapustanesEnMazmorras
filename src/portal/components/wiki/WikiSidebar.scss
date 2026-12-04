@@ -260,11 +260,23 @@
           box-shadow: 0 -2px 0 #00ffff;
         }
 
-        .folder-drag-handle {
+        &.drag-over-article > .folder-row-wrapper > .folder-toggle-btn {
+          background: rgba(0, 255, 255, 0.16);
+          border-color: #00ffff;
+          box-shadow: 0 0 12px rgba(0, 255, 255, 0.35);
+          color: #ffffff;
+        }
+
+        .folder-drag-handle,
+        .article-drag-handle {
           font-size: 0.7rem;
           color: #556380;
           cursor: grab;
           flex-shrink: 0;
+        }
+
+        .dragging-article {
+          opacity: 0.45;
         }
 
         .folder-toggle-btn {

@@ -401,6 +401,13 @@ export class WikiDataAccess {
       localStorage.setItem(storageKey, JSON.stringify(filtered));
       localStorage.removeItem(`wiki_override_${campaignID}_${canonicalSlug}`);
 
+      const deletedKey = `wiki_deleted_slugs_${campaignID}`;
+      const prevDeleted: string[] = JSON.parse(localStorage.getItem(deletedKey) || '[]');
+      localStorage.setItem(
+        deletedKey,
+        JSON.stringify(Array.from(new Set([...prevDeleted, canonicalSlug]))),
+      );
+
       return {
         CodeNumber: 200,
         CodeName: 'OK',
@@ -414,6 +421,257 @@ export class WikiDataAccess {
         CodeNumber: 500,
         CodeName: 'InternalServerError',
         Message: 'Error al eliminar el artículo.',
+        ErrorNumber: 500,
+        ServerName: 'local-portal',
+        Result: false,
+      };
+    }
+  }
+
+  /**
+   * Renames an article's title and persists it in localStorage.
+   */
+  public static RenameArticle(
+    campaignID: string,
+    articleSlug: string,
+    newTitle: string,
+  ): ResponseObject<boolean> {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) {
+        return {
+          CodeNumber: 500,
+          CodeName: 'InternalServerError',
+          Message: 'LocalStorage no disponible.',
+          ErrorNumber: 500,
+          ServerName: 'local-portal',
+          Result: false,
+        };
+      }
+
+      const trimmed = newTitle.trim();
+      if (!trimmed) {
+        return {
+          CodeNumber: 400,
+          CodeName: 'BadRequest',
+          Message: 'El título no puede estar vacío.',
+          ErrorNumber: 400,
+          ServerName: 'local-portal',
+          Result: false,
+        };
+      }
+
+      const canonicalSlug = this.ResolveAlias(campaignID, articleSlug);
+      const storageKey = `wiki_custom_articles_${campaignID}`;
+      const existing = this.getArticlesForCampaign(campaignID);
+
+      let found = false;
+      const updatedList = existing.map((art) => {
+        if (art.ArticleSlug !== canonicalSlug) return art;
+        found = true;
+        return {
+          ...art,
+          ArticleTitle: trimmed,
+          LastModified: 'Modificado por el Usuario',
+        };
+      });
+
+      if (!found) {
+        return {
+          CodeNumber: 404,
+          CodeName: 'NotFound',
+          Message: 'Artículo no encontrado.',
+          ErrorNumber: 404,
+          ServerName: 'local-portal',
+          Result: false,
+        };
+      }
+
+      localStorage.setItem(storageKey, JSON.stringify(updatedList));
+
+      return {
+        CodeNumber: 200,
+        CodeName: 'OK',
+        Message: 'Artículo renombrado correctamente.',
+        ErrorNumber: null,
+        ServerName: 'local-portal',
+        Result: true,
+      };
+    } catch {
+      return {
+        CodeNumber: 500,
+        CodeName: 'InternalServerError',
+        Message: 'Error al renombrar el artículo.',
+        ErrorNumber: 500,
+        ServerName: 'local-portal',
+        Result: false,
+      };
+    }
+  }
+
+  /**
+   * Duplicates an article with a unique "(Copia)" title and slug.
+   */
+  public static DuplicateArticle(
+    campaignID: string,
+    articleSlug: string,
+  ): ResponseObject<WikiArticleBase> {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) {
+        return {
+          CodeNumber: 500,
+          CodeName: 'InternalServerError',
+          Message: 'LocalStorage no disponible.',
+          ErrorNumber: 500,
+          ServerName: 'local-portal',
+          Result: null,
+        };
+      }
+
+      const canonicalSlug = this.ResolveAlias(campaignID, articleSlug);
+      const storageKey = `wiki_custom_articles_${campaignID}`;
+      const existing = this.getArticlesForCampaign(campaignID);
+      const source = existing.find((a) => a.ArticleSlug === canonicalSlug);
+
+      if (!source) {
+        return {
+          CodeNumber: 404,
+          CodeName: 'NotFound',
+          Message: 'Artículo no encontrado.',
+          ErrorNumber: 404,
+          ServerName: 'local-portal',
+          Result: null,
+        };
+      }
+
+      const existingSlugs = new Set(existing.map((a) => a.ArticleSlug));
+      let copyNum = 1;
+      let newTitle = `${source.ArticleTitle} (Copia)`;
+      let newSlug = `${source.ArticleSlug}-copia`;
+      while (existingSlugs.has(newSlug)) {
+        copyNum += 1;
+        newTitle = `${source.ArticleTitle} (Copia ${copyNum})`;
+        newSlug = `${source.ArticleSlug}-copia-${copyNum}`;
+      }
+
+      const duplicated: WikiArticleBase = {
+        ...source,
+        ArticleID: `${source.ArticleID}_copy_${Date.now()}`,
+        ArticleSlug: newSlug,
+        ArticleTitle: newTitle,
+        ArticleAliases: [],
+        LastModified: 'Modificado por el Usuario',
+      };
+
+      const sourceIdx = existing.findIndex((a) => a.ArticleSlug === canonicalSlug);
+      const updatedList = [...existing];
+      updatedList.splice(sourceIdx + 1, 0, duplicated);
+      localStorage.setItem(storageKey, JSON.stringify(updatedList));
+
+      return {
+        CodeNumber: 201,
+        CodeName: 'Created',
+        Message: `Artículo duplicado como '${newTitle}'.`,
+        ErrorNumber: null,
+        ServerName: 'local-portal',
+        Result: duplicated,
+      };
+    } catch {
+      return {
+        CodeNumber: 500,
+        CodeName: 'InternalServerError',
+        Message: 'Error al duplicar el artículo.',
+        ErrorNumber: 500,
+        ServerName: 'local-portal',
+        Result: null,
+      };
+    }
+  }
+
+  /**
+   * Moves an article from one parent folder/category to another.
+   */
+  public static MoveArticleToCategory(
+    campaignID: string,
+    articleSlug: string,
+    fromFolder: string,
+    toFolder: string,
+  ): ResponseObject<boolean> {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) {
+        return {
+          CodeNumber: 500,
+          CodeName: 'InternalServerError',
+          Message: 'LocalStorage no disponible.',
+          ErrorNumber: 500,
+          ServerName: 'local-portal',
+          Result: false,
+        };
+      }
+
+      const cleanFrom = fromFolder.replace(/^Categor[ií]a:\s*/i, '').trim();
+      const cleanTo = toFolder.replace(/^Categor[ií]a:\s*/i, '').trim();
+      if (!cleanTo || cleanFrom === cleanTo) {
+        return {
+          CodeNumber: 400,
+          CodeName: 'BadRequest',
+          Message: 'Carpeta de destino inválida.',
+          ErrorNumber: 400,
+          ServerName: 'local-portal',
+          Result: false,
+        };
+      }
+
+      const canonicalSlug = this.ResolveAlias(campaignID, articleSlug);
+      const storageKey = `wiki_custom_articles_${campaignID}`;
+      const existing = this.getArticlesForCampaign(campaignID);
+
+      let found = false;
+      const updatedList = existing.map((art) => {
+        if (art.ArticleSlug !== canonicalSlug) return art;
+        found = true;
+
+        const currentCats = art.ArticleCategories || [];
+        const filtered = currentCats.filter(
+          (c) => c.replace(/^Categor[ií]a:\s*/i, '').trim() !== cleanFrom,
+        );
+        const nextCat = cleanTo === 'General' ? null : `Categoría:${cleanTo}`;
+        const nextCategories = nextCat
+          ? Array.from(new Set([...filtered, nextCat]))
+          : filtered;
+
+        return {
+          ...art,
+          ArticleCategories: nextCategories,
+          LastModified: 'Modificado por el Usuario',
+        };
+      });
+
+      if (!found) {
+        return {
+          CodeNumber: 404,
+          CodeName: 'NotFound',
+          Message: 'Artículo no encontrado.',
+          ErrorNumber: 404,
+          ServerName: 'local-portal',
+          Result: false,
+        };
+      }
+
+      localStorage.setItem(storageKey, JSON.stringify(updatedList));
+
+      return {
+        CodeNumber: 200,
+        CodeName: 'OK',
+        Message: `Artículo movido a '${cleanTo}'.`,
+        ErrorNumber: null,
+        ServerName: 'local-portal',
+        Result: true,
+      };
+    } catch {
+      return {
+        CodeNumber: 500,
+        CodeName: 'InternalServerError',
+        Message: 'Error al mover el artículo.',
         ErrorNumber: 500,
         ServerName: 'local-portal',
         Result: false,
