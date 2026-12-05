@@ -1,4 +1,5 @@
 import { FC, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { CampaignBase } from '../../models/Campaigns/CampaignModels';
 import { WikiArticleBase, WikiCategoryBase } from '../../models/Wiki/WikiModels';
@@ -487,108 +488,111 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
         </ul>
       </div>
 
-      {isDebug && contextMenu && (
-        <div
-          className="folder-context-menu"
-          style={{ top: contextMenu.y, left: contextMenu.x }}
-          role="menu"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {contextMenu.kind === 'folder' ? (
-            <>
-              <div className="context-menu-header">
-                <i className="fas fa-folder me-2" />
-                <span>{contextMenu.folderName}</span>
-              </div>
-              {onRenameFolder && (
-                <button
-                  type="button"
-                  className="context-menu-item"
-                  onClick={() => startRename(contextMenu.folderName)}
-                >
-                  <i className="fas fa-pen" />
-                  <span>Cambiar nombre</span>
-                </button>
-              )}
-              {onDuplicateFolder && (
-                <button
-                  type="button"
-                  className="context-menu-item"
-                  onClick={() => {
-                    onDuplicateFolder(contextMenu.folderName);
-                    setContextMenu(null);
-                  }}
-                >
-                  <i className="fas fa-copy" />
-                  <span>Duplicar carpeta</span>
-                </button>
-              )}
-              {onDeleteFolder && (
-                <button
-                  type="button"
-                  className="context-menu-item danger"
-                  onClick={() => {
-                    const target = contextMenu.folderName;
-                    setContextMenu(null);
-                    if (window.confirm(`¿Eliminar la carpeta "${target}"?`)) {
-                      onDeleteFolder(target);
-                    }
-                  }}
-                >
-                  <i className="fas fa-trash" />
-                  <span>Eliminar carpeta</span>
-                </button>
-              )}
-            </>
-          ) : (
-            <>
-              <div className="context-menu-header">
-                <i className="far fa-file-lines me-2" />
-                <span>{contextMenu.article.ArticleTitle}</span>
-              </div>
-              {onRenameArticle && (
-                <button
-                  type="button"
-                  className="context-menu-item"
-                  onClick={() => startArticleRename(contextMenu.folderName, contextMenu.article)}
-                >
-                  <i className="fas fa-pen" />
-                  <span>Cambiar nombre</span>
-                </button>
-              )}
-              {onDuplicateArticle && (
-                <button
-                  type="button"
-                  className="context-menu-item"
-                  onClick={() => {
-                    onDuplicateArticle(contextMenu.article.ArticleSlug);
-                    setContextMenu(null);
-                  }}
-                >
-                  <i className="fas fa-copy" />
-                  <span>Duplicar artículo</span>
-                </button>
-              )}
-              {onDeleteArticle && (
-                <button
-                  type="button"
-                  className="context-menu-item danger"
-                  onClick={() => {
-                    const art = contextMenu.article;
-                    setContextMenu(null);
-                    if (window.confirm(`¿Eliminar el artículo "${art.ArticleTitle}"?`)) {
-                      onDeleteArticle(art.ArticleSlug);
-                    }
-                  }}
-                >
-                  <i className="fas fa-trash" />
-                  <span>Eliminar artículo</span>
-                </button>
-              )}
-            </>
-          )}
-        </div>
-      )}
+      {isDebug &&
+        contextMenu &&
+        createPortal(
+          <div
+            className="folder-context-menu"
+            style={{ top: contextMenu.y, left: contextMenu.x }}
+            role="menu"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {contextMenu.kind === 'folder' ? (
+              <>
+                <div className="context-menu-header">
+                  <i className="fas fa-folder me-2" />
+                  <span>{contextMenu.folderName}</span>
+                </div>
+                {onRenameFolder && (
+                  <button
+                    type="button"
+                    className="context-menu-item"
+                    onClick={() => startRename(contextMenu.folderName)}
+                  >
+                    <i className="fas fa-pen" />
+                    <span>Cambiar nombre</span>
+                  </button>
+                )}
+                {onDuplicateFolder && (
+                  <button
+                    type="button"
+                    className="context-menu-item"
+                    onClick={() => {
+                      onDuplicateFolder(contextMenu.folderName);
+                      setContextMenu(null);
+                    }}
+                  >
+                    <i className="fas fa-copy" />
+                    <span>Duplicar carpeta</span>
+                  </button>
+                )}
+                {onDeleteFolder && (
+                  <button
+                    type="button"
+                    className="context-menu-item danger"
+                    onClick={() => {
+                      const target = contextMenu.folderName;
+                      setContextMenu(null);
+                      if (window.confirm(`¿Eliminar la carpeta "${target}"?`)) {
+                        onDeleteFolder(target);
+                      }
+                    }}
+                  >
+                    <i className="fas fa-trash" />
+                    <span>Eliminar carpeta</span>
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="context-menu-header">
+                  <i className="far fa-file-lines me-2" />
+                  <span>{contextMenu.article.ArticleTitle}</span>
+                </div>
+                {onRenameArticle && (
+                  <button
+                    type="button"
+                    className="context-menu-item"
+                    onClick={() => startArticleRename(contextMenu.folderName, contextMenu.article)}
+                  >
+                    <i className="fas fa-pen" />
+                    <span>Cambiar nombre</span>
+                  </button>
+                )}
+                {onDuplicateArticle && (
+                  <button
+                    type="button"
+                    className="context-menu-item"
+                    onClick={() => {
+                      onDuplicateArticle(contextMenu.article.ArticleSlug);
+                      setContextMenu(null);
+                    }}
+                  >
+                    <i className="fas fa-copy" />
+                    <span>Duplicar artículo</span>
+                  </button>
+                )}
+                {onDeleteArticle && (
+                  <button
+                    type="button"
+                    className="context-menu-item danger"
+                    onClick={() => {
+                      const art = contextMenu.article;
+                      setContextMenu(null);
+                      if (window.confirm(`¿Eliminar el artículo "${art.ArticleTitle}"?`)) {
+                        onDeleteArticle(art.ArticleSlug);
+                      }
+                    }}
+                  >
+                    <i className="fas fa-trash" />
+                    <span>Eliminar artículo</span>
+                  </button>
+                )}
+              </>
+            )}
+          </div>,
+          document.body,
+        )}
     </aside>
   );
 };
