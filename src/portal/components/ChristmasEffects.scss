@@ -1,0 +1,128 @@
+/* =========================================================
+   CHRISTMAS SEASONAL EFFECTS - Papustanes en Mazmorras
+   Snowfall canvas, winter solstice embers & fairy lights
+   ========================================================= */
+
+.christmas-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 950;
+}
+
+.christmas-garland-bar {
+  position: relative;
+  width: 100%;
+  height: 28px;
+  margin-top: -1.5rem;
+  margin-bottom: 0.75rem;
+  pointer-events: none;
+  overflow: hidden;
+
+  @media (max-width: 768px) {
+    margin-top: -0.75rem;
+    height: 24px;
+  }
+
+  .garland-wire {
+    position: absolute;
+    top: -14px;
+    left: -2%;
+    right: -2%;
+    height: 24px;
+    border-bottom: 2px solid rgba(20, 83, 45, 0.85);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+
+  .garland-bulbs {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 4px 1.25rem 0;
+    max-width: 1360px;
+    margin: 0 auto;
+
+    @media (max-width: 768px) {
+      padding: 4px 0.5rem 0;
+    }
+  }
+
+  .garland-bulb {
+    position: relative;
+    display: inline-block;
+    width: 10px;
+    height: 14px;
+    border-radius: 50% 50% 60% 60%;
+    animation: christmasBulbTwinkle 2.6s ease-in-out infinite;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 2px 2px 0 0;
+    }
+
+    &:nth-child(odd) {
+      margin-top: 3px;
+    }
+
+    &:nth-child(even) {
+      margin-top: 7px;
+    }
+
+    @media (max-width: 640px) {
+      &:nth-child(n + 11) {
+        display: none;
+      }
+    }
+
+    &--red {
+      background: radial-gradient(circle at 35% 30%, #fecaca, #ef4444 60%, #991b1b);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.85), 0 0 20px rgba(239, 68, 68, 0.45);
+    }
+
+    &--gold {
+      background: radial-gradient(circle at 35% 30%, #fef9c3, #fbbf24 60%, #b45309);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.85), 0 0 20px rgba(245, 158, 11, 0.45);
+    }
+
+    &--emerald {
+      background: radial-gradient(circle at 35% 30%, #bbf7d0, #22c55e 60%, #166534);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8), 0 0 20px rgba(34, 197, 94, 0.4);
+    }
+
+    &--ice {
+      background: radial-gradient(circle at 35% 30%, #e0f2fe, #38bdf8 60%, #0369a1);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8), 0 0 20px rgba(56, 189, 248, 0.4);
+    }
+  }
+}
+
+@keyframes christmasBulbTwinkle {
+  0%,
+  100% {
+    opacity: 0.95;
+    transform: scale(1);
+    filter: brightness(1.1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.92);
+    filter: brightness(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-garland-bar .garland-bulb {
+    animation: none;
+  }
+}

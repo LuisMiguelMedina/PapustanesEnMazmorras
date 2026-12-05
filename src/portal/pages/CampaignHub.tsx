@@ -2,6 +2,9 @@ import { FC, useState, useMemo } from 'react';
 import { CampaignCarousel } from '../components/CampaignCarousel';
 import { useDebugMode } from '../hooks/useDebugMode';
 import { InteractiveCalendar } from '../components/InteractiveCalendar';
+import { ChristmasEffects } from '../components/ChristmasEffects';
+import { ChristmasTree } from '../components/ChristmasTree';
+import { shouldShowChristmasEffects } from '../utils/seasonalTheme';
 import {
   CampaignBase,
   CampaignStatusType,
@@ -43,6 +46,8 @@ export const CampaignHub: FC = () => {
   } = useCampaignHubViewModel();
 
   const isDebug = useDebugMode();
+  const isChristmasSeason = useMemo(() => shouldShowChristmasEffects(), []);
+  const [christmasEffectsEnabled, setChristmasEffectsEnabled] = useState<boolean>(isChristmasSeason);
 
   // Stored custom campaigns created by user
   const [localExtraCampaigns, setLocalExtraCampaigns] = useState<CampaignBase[]>(() => {
@@ -315,13 +320,51 @@ export const CampaignHub: FC = () => {
     setNewCustomButtons([]);
   };
 
+  const showChristmas = isChristmasSeason && christmasEffectsEnabled;
+
   return (
-    <div className="scifi-hub-container">
+    <div className={`scifi-hub-container ${showChristmas ? 'christmas-season-active' : ''}`}>
+      {/* Automatic December Christmas Snowfall & Fairy Lights */}
+      <ChristmasEffects enabled={showChristmas} />
+
       {/* ---------------- 1. COMMAND HEADER ---------------- */}
       <header className="hub-command-header">
-        <h1 className="header-main-title">
-          Campañas
-        </h1>
+        <div className="hub-title-row">
+          {showChristmas && (
+            <span className="christmas-title-ornament christmas-title-ornament--left" aria-hidden="true">
+              <i className="fas fa-snowflake" />
+            </span>
+          )}
+          <h1 className="header-main-title">
+            Campañas
+          </h1>
+          {showChristmas && (
+            <span className="christmas-title-ornament christmas-title-ornament--right" aria-hidden="true">
+              <i className="fas fa-snowflake" />
+            </span>
+          )}
+        </div>
+
+        {isChristmasSeason && (
+          <div className="christmas-header-strip">
+            {showChristmas && (
+              <span className="christmas-greeting-pill">
+                <i className="fas fa-sleigh me-2" aria-hidden="true" />
+                ¡Felices Fiestas, Aventureros!
+                <i className="fas fa-star ms-2" aria-hidden="true" />
+              </span>
+            )}
+            <button
+              type="button"
+              className="christmas-toggle-btn"
+              onClick={() => setChristmasEffectsEnabled((prev) => !prev)}
+              title={showChristmas ? 'Ocultar adornos navideños' : 'Mostrar adornos navideños'}
+            >
+              <i className={`fas ${showChristmas ? 'fa-snowflake' : 'fa-wand-magic-sparkles'} me-1`} />
+              {showChristmas ? 'Ocultar Navidad' : 'Activar Navidad'}
+            </button>
+          </div>
+        )}
 
         {isDebug && (
           <div className="mt-2">
@@ -373,6 +416,11 @@ export const CampaignHub: FC = () => {
 
       {/* ---------------- 3. INTERACTIVE SHARED CALENDAR (FIREBASE RTDB & GCAL) ---------------- */}
       <section className="hub-calendar-section">
+        {showChristmas && (
+          <div className="hub-calendar-christmas-tree">
+            <ChristmasTree />
+          </div>
+        )}
         <InteractiveCalendar />
       </section>
 

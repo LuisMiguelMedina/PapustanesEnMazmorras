@@ -1,8 +1,9 @@
-import { FC, useState, useEffect } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { FC, useState, useEffect, useMemo } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ref, onValue } from 'firebase/database';
 import { db } from '../firebase';
 import { PayPalFooterDonation } from '../components/donations/PayPalFooterDonation';
+import { shouldShowChristmasEffects } from '../utils/seasonalTheme';
 import './SciFiLayout.scss';
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
@@ -11,6 +12,11 @@ const defaultFavicon = `${base}/favicon.png`;
 export const SciFiLayout: FC = () => {
   const [brandLogo, setBrandLogo] = useState<string>(defaultFavicon);
   const [imgError, setImgError] = useState<boolean>(false);
+  const location = useLocation();
+  const isChristmasSeason = useMemo(() => shouldShowChristmasEffects(), []);
+  const isMainPage =
+    location.pathname === '/' || location.pathname === '/campaigns' || location.pathname === '';
+  const showChristmasFooter = isChristmasSeason && isMainPage;
 
   // Sync dynamic favicon from Firebase RTDB (best-effort, non-blocking)
   useEffect(() => {
@@ -38,7 +44,7 @@ export const SciFiLayout: FC = () => {
   }, []);
 
   return (
-    <div className="scifi-portal-shell fantasy-theme">
+    <div className={`scifi-portal-shell fantasy-theme ${showChristmasFooter ? 'christmas-portal-active' : ''}`}>
       {/* Medieval Fantasy Top Navigation Bar */}
       <header className="scifi-topbar fantasy-topbar">
         <div className="topbar-inner">
@@ -86,7 +92,34 @@ export const SciFiLayout: FC = () => {
       </div>
 
       {/* Medieval Fantasy Global Footer */}
-      <footer className="scifi-footer fantasy-footer">
+      <footer className={`scifi-footer fantasy-footer ${showChristmasFooter ? 'christmas-footer-active' : ''}`}>
+        {showChristmasFooter && (
+          <div className="footer-snowdrift" aria-hidden="true">
+            <svg
+              viewBox="0 0 1440 44"
+              preserveAspectRatio="none"
+              className="footer-snowdrift-svg"
+            >
+              <defs>
+                <linearGradient id="footerSnowGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#f8fafc" stopOpacity="0.92" />
+                  <stop offset="65%" stopColor="#e0f2fe" stopOpacity="0.72" />
+                  <stop offset="100%" stopColor="#bae6fd" stopOpacity="0.08" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M0,22 C110,4 220,32 340,18 C470,4 580,28 720,16 C860,4 980,30 1120,14 C1260,0 1360,24 1440,14 L1440,44 L0,44 Z"
+                fill="url(#footerSnowGrad)"
+                opacity="0.45"
+              />
+              <path
+                d="M0,28 C140,12 280,36 420,24 C560,12 700,34 850,22 C1000,10 1160,34 1310,20 C1375,14 1415,22 1440,24 L1440,44 L0,44 Z"
+                fill="url(#footerSnowGrad)"
+                opacity="0.75"
+              />
+            </svg>
+          </div>
+        )}
         <div className="footer-inner">
           <div className="footer-bottom">
             <span>© 2020-2026 PAPUSTANES EN MAZMORRAS</span>

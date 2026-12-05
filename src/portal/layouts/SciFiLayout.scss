@@ -190,6 +190,7 @@
 
   /* Medieval Fantasy Global Footer */
   .scifi-footer {
+    position: relative;
     background: #06070a;
     border-top: 1px solid rgba(234, 88, 12, 0.25);
     padding: 1.25rem 2rem;
@@ -200,7 +201,37 @@
       margin-top: 1rem;
     }
 
+    &.christmas-footer-active {
+      margin-top: 2.5rem;
+      border-top-color: rgba(186, 230, 253, 0.45);
+      background:
+        radial-gradient(ellipse at 15% 100%, rgba(224, 242, 254, 0.14) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 100%, rgba(224, 242, 254, 0.12) 0%, transparent 45%),
+        linear-gradient(180deg, rgba(186, 230, 253, 0.08) 0%, #06070a 55%);
+      box-shadow: 0 -4px 24px rgba(186, 230, 253, 0.14);
+
+      .footer-snowdrift {
+        position: absolute;
+        top: -28px;
+        left: 0;
+        right: 0;
+        height: 36px;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 2;
+
+        .footer-snowdrift-svg {
+          width: 100%;
+          height: 100%;
+          display: block;
+          filter: drop-shadow(0 -2px 6px rgba(186, 230, 253, 0.35));
+        }
+      }
+    }
+
     .footer-inner {
+      position: relative;
+      z-index: 3;
       max-width: 1440px;
       margin: 0 auto;
       display: flex;
