@@ -201,28 +201,12 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
   return (
     <aside className="wiki-sidebar" aria-label="Navegación de la Wiki">
       <div className="sidebar-header">
-        <Link to="/campaigns" className="back-link">
-          <i className="fas fa-arrow-left" />
-          <span>Volver al Centro de Campañas</span>
-        </Link>
-
-        <div className="campaign-brand">
-          <div className="brand-icon">
-            <i className="fas fa-atom" />
-          </div>
-          <div className="brand-text">
-            <h4>{campaign?.CampaignTitle || 'Multiverse Lore'}</h4>
-            <span>{campaign?.CampaignSystem || 'Base de Datos de Lore'}</span>
-          </div>
-        </div>
-
         <Link
           to={`/wiki/${campaign?.CampaignID || 'bttf'}${debugSuffix}`}
-          className={`sidebar-home-btn ${!activeSlug || activeSlug === 'home' ? 'active' : ''}`}
-          title="Ir a la página principal de la Wiki para buscar palabras clave o explorar categorías"
+          className={`sidebar-title-home-link ${!activeSlug || activeSlug === 'home' ? 'active' : ''}`}
+          title="Ir al inicio de la Wiki"
         >
-          <i className="fas fa-landmark me-2" />
-          <span>Portal Principal / Home Wiki</span>
+          {campaign?.CampaignTitle || 'Multiverse Lore'}
         </Link>
 
         {onNewArticle && (

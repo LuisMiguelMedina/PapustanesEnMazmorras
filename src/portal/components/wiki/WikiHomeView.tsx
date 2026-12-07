@@ -84,11 +84,6 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
     <div className="wiki-home-view">
       {/* ---------------- 1. HERO & BRANDING ---------------- */}
       <header className="wiki-home-hero">
-        <div className="hero-badge">
-          <i className="fas fa-database me-2" />
-          <span>Base de Datos de Lore // Portal Enciclopédico</span>
-        </div>
-
         <h1 className="hero-title">
           {campaign?.CampaignTitle || 'Archivo Multiverse'}
         </h1>
