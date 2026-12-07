@@ -34,6 +34,7 @@ export const WikiArticleEditorModal: FC<WikiArticleEditorModalProps> = ({
 
   // Internal markdown state
   const [markdownContent, setMarkdownContent] = useState<string>(initialContent);
+  const latestMarkdownRef = useRef<string>(initialContent);
 
   // PDF Insert Sub-panel state
   const [showPdfPrompt, setShowPdfPrompt] = useState<boolean>(false);
@@ -51,36 +52,37 @@ export const WikiArticleEditorModal: FC<WikiArticleEditorModalProps> = ({
   const visualEditorRef = useRef<HTMLDivElement | null>(null);
   const markdownTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Initialize visual editor content on open
+  useEffect(() => {
+    latestMarkdownRef.current = markdownContent;
+  }, [markdownContent]);
+
+  // Initialize editor state on open
   useEffect(() => {
     if (isOpen) {
+      latestMarkdownRef.current = initialContent;
       setMarkdownContent(initialContent);
       setEditorMode('visual');
       setActiveTab('editor');
-      setTimeout(() => {
-        if (visualEditorRef.current) {
-          visualEditorRef.current.innerHTML = markdownToVisualHtml(initialContent);
-        }
-      }, 50);
     }
   }, [isOpen, initialContent]);
+
+  // Populate Visual contentEditable DOM whenever Visual editor mounts (open, mode switch, or returning from preview)
+  useEffect(() => {
+    if (isOpen && activeTab === 'editor' && editorMode === 'visual' && visualEditorRef.current) {
+      visualEditorRef.current.innerHTML = markdownToVisualHtml(latestMarkdownRef.current);
+    }
+  }, [isOpen, activeTab, editorMode]);
 
   // Synchronize from Visual to Markdown
   const syncVisualToMarkdown = useCallback((): string => {
     if (visualEditorRef.current) {
       const html = visualEditorRef.current.innerHTML;
       const md = visualHtmlToMarkdown(html);
+      latestMarkdownRef.current = md;
       setMarkdownContent(md);
       return md;
     }
-    return markdownContent;
-  }, [markdownContent]);
-
-  // Synchronize from Markdown to Visual
-  const syncMarkdownToVisual = useCallback((md: string) => {
-    if (visualEditorRef.current) {
-      visualEditorRef.current.innerHTML = markdownToVisualHtml(md);
-    }
+    return latestMarkdownRef.current;
   }, []);
 
   // Switch between Visual mode (Edición Básica) and Markdown mode
@@ -88,11 +90,11 @@ export const WikiArticleEditorModal: FC<WikiArticleEditorModalProps> = ({
     if (targetMode === editorMode) return;
 
     if (targetMode === 'markdown') {
-      const currentMd = syncVisualToMarkdown();
-      setMarkdownContent(currentMd);
+      if (activeTab === 'editor') {
+        syncVisualToMarkdown();
+      }
       setEditorMode('markdown');
     } else {
-      syncMarkdownToVisual(markdownContent);
       setEditorMode('visual');
     }
   };
@@ -234,7 +236,10 @@ export const WikiArticleEditorModal: FC<WikiArticleEditorModalProps> = ({
 
   // Save handler
   const handleSave = () => {
-    const finalMd = editorMode === 'visual' ? syncVisualToMarkdown() : markdownContent;
+    const finalMd =
+      activeTab === 'editor' && editorMode === 'visual'
+        ? syncVisualToMarkdown()
+        : markdownContent;
     WikiDataAccess.SaveArticleContent(campaignID, articleSlug, finalMd);
     onSaved(finalMd);
     setFeedbackMsg('Cambios guardados en la Wiki.');
@@ -247,8 +252,9 @@ export const WikiArticleEditorModal: FC<WikiArticleEditorModalProps> = ({
   const handleReset = () => {
     if (window.confirm('¿Desea restaurar el contenido original de este artículo?')) {
       WikiDataAccess.ResetArticleContent(campaignID, articleSlug);
+      latestMarkdownRef.current = initialContent;
       setMarkdownContent(initialContent);
-      if (editorMode === 'visual' && visualEditorRef.current) {
+      if (activeTab === 'editor' && editorMode === 'visual' && visualEditorRef.current) {
         visualEditorRef.current.innerHTML = markdownToVisualHtml(initialContent);
       }
       onSaved(initialContent);
@@ -309,7 +315,9 @@ export const WikiArticleEditorModal: FC<WikiArticleEditorModalProps> = ({
               type="button"
               className={`preview-tab-btn ${activeTab === 'preview' ? 'active' : ''}`}
               onClick={() => {
-                if (editorMode === 'visual') syncVisualToMarkdown();
+                if (activeTab === 'editor' && editorMode === 'visual') {
+                  syncVisualToMarkdown();
+                }
                 setActiveTab(activeTab === 'preview' ? 'editor' : 'preview');
               }}
             >
