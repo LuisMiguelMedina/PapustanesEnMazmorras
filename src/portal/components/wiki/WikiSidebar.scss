@@ -21,7 +21,7 @@
     .sidebar-title-home-link {
       display: block;
       width: 100%;
-      padding: 0.6rem 0.75rem;
+      padding: 0.7rem 0.85rem;
       border-radius: 8px;
       font-family: var(--font-mono, monospace);
       font-size: 1.05rem;
@@ -29,22 +29,24 @@
       line-height: 1.3;
       color: #ffffff;
       text-decoration: none;
-      text-align: left;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(0, 255, 255, 0.18);
+      text-align: center;
+      background: linear-gradient(135deg, rgba(0, 204, 255, 0.14) 0%, rgba(0, 100, 255, 0.14) 100%);
+      border: 1px solid rgba(0, 255, 255, 0.35);
+      text-shadow: 0 0 14px rgba(0, 255, 255, 0.35);
       transition: all 0.2s ease;
 
       &:hover {
         color: #00ffff;
-        background: rgba(0, 255, 255, 0.08);
-        border-color: rgba(0, 255, 255, 0.55);
-        box-shadow: 0 0 14px rgba(0, 255, 255, 0.2);
+        background: linear-gradient(135deg, rgba(0, 204, 255, 0.24) 0%, rgba(0, 100, 255, 0.24) 100%);
+        border-color: #00ffff;
+        box-shadow: 0 0 16px rgba(0, 255, 255, 0.3);
       }
 
       &.active {
-        color: #fcd34d;
-        border-color: rgba(245, 158, 11, 0.45);
-        background: rgba(245, 158, 11, 0.08);
+        color: #ffffff;
+        border-color: rgba(0, 255, 255, 0.65);
+        background: linear-gradient(135deg, rgba(0, 204, 255, 0.22) 0%, rgba(0, 100, 255, 0.22) 100%);
+        box-shadow: 0 0 14px rgba(0, 255, 255, 0.25);
       }
     }
 
