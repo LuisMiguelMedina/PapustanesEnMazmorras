@@ -350,7 +350,7 @@ export const CampaignHub: FC = () => {
             {showChristmas && (
               <span className="christmas-greeting-pill">
                 <i className="fas fa-sleigh me-2" aria-hidden="true" />
-                ¡Felices Fiestas, Aventureros!
+                Felices Fiestas
                 <i className="fas fa-star ms-2" aria-hidden="true" />
               </span>
             )}
