@@ -3,7 +3,12 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ref, onValue } from 'firebase/database';
 import { db } from '../firebase';
 import { PayPalFooterDonation } from '../components/donations/PayPalFooterDonation';
-import { shouldShowChristmasEffects } from '../utils/seasonalTheme';
+import {
+  shouldShowChristmasEffects,
+  getChristmasEffectsPreference,
+  CHRISTMAS_PREFERENCE_EVENT,
+  CHRISTMAS_PREFERENCE_STORAGE_KEY,
+} from '../utils/seasonalTheme';
 import './SciFiLayout.scss';
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
@@ -14,9 +19,35 @@ export const SciFiLayout: FC = () => {
   const [imgError, setImgError] = useState<boolean>(false);
   const location = useLocation();
   const isChristmasSeason = useMemo(() => shouldShowChristmasEffects(), []);
+  const [christmasEffectsEnabled, setChristmasEffectsEnabled] = useState<boolean>(() =>
+    getChristmasEffectsPreference(),
+  );
+
+  useEffect(() => {
+    const handlePreferenceChange = (e: Event) => {
+      const customEvent = e as CustomEvent<boolean>;
+      if (typeof customEvent.detail === 'boolean') {
+        setChristmasEffectsEnabled(customEvent.detail);
+      } else {
+        setChristmasEffectsEnabled(getChristmasEffectsPreference());
+      }
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === CHRISTMAS_PREFERENCE_STORAGE_KEY) {
+        setChristmasEffectsEnabled(getChristmasEffectsPreference());
+      }
+    };
+    window.addEventListener(CHRISTMAS_PREFERENCE_EVENT, handlePreferenceChange);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(CHRISTMAS_PREFERENCE_EVENT, handlePreferenceChange);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   const isMainPage =
     location.pathname === '/' || location.pathname === '/campaigns' || location.pathname === '';
-  const showChristmasFooter = isChristmasSeason && isMainPage;
+  const showChristmasFooter = isChristmasSeason && isMainPage && christmasEffectsEnabled;
 
   // Sync dynamic favicon from Firebase RTDB (best-effort, non-blocking)
   useEffect(() => {

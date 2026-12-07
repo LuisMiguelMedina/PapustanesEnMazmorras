@@ -1,7 +1,19 @@
-import { describe, expect, it } from 'vitest';
-import { isChristmasSeason, shouldShowChristmasEffects } from './seasonalTheme';
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  CHRISTMAS_PREFERENCE_STORAGE_KEY,
+  getChristmasEffectsPreference,
+  isChristmasSeason,
+  setChristmasEffectsPreference,
+  shouldShowChristmasEffects,
+} from './seasonalTheme';
 
 describe('seasonalTheme', () => {
+  beforeEach(() => {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(CHRISTMAS_PREFERENCE_STORAGE_KEY);
+    }
+  });
+
   it('returns true automatically for December dates', () => {
     expect(isChristmasSeason(new Date(2026, 11, 1))).toBe(true);
     expect(isChristmasSeason(new Date(2026, 11, 25))).toBe(true);
@@ -22,5 +34,17 @@ describe('seasonalTheme', () => {
     expect(shouldShowChristmasEffects(december, '')).toBe(true);
     expect(shouldShowChristmasEffects(november, '?christmas=1')).toBe(true);
     expect(shouldShowChristmasEffects(december, '?christmas=0')).toBe(false);
+  });
+
+  it('defaults user Christmas preference to true and persists changes', () => {
+    expect(getChristmasEffectsPreference()).toBe(true);
+
+    if (typeof window !== 'undefined' && window.localStorage) {
+      setChristmasEffectsPreference(false);
+      expect(getChristmasEffectsPreference()).toBe(false);
+
+      setChristmasEffectsPreference(true);
+      expect(getChristmasEffectsPreference()).toBe(true);
+    }
   });
 });

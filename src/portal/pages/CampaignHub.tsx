@@ -4,7 +4,11 @@ import { useDebugMode } from '../hooks/useDebugMode';
 import { InteractiveCalendar } from '../components/InteractiveCalendar';
 import { ChristmasEffects } from '../components/ChristmasEffects';
 import { ChristmasTree } from '../components/ChristmasTree';
-import { shouldShowChristmasEffects } from '../utils/seasonalTheme';
+import {
+  shouldShowChristmasEffects,
+  getChristmasEffectsPreference,
+  setChristmasEffectsPreference,
+} from '../utils/seasonalTheme';
 import {
   CampaignBase,
   CampaignStatusType,
@@ -47,7 +51,9 @@ export const CampaignHub: FC = () => {
 
   const isDebug = useDebugMode();
   const isChristmasSeason = useMemo(() => shouldShowChristmasEffects(), []);
-  const [christmasEffectsEnabled, setChristmasEffectsEnabled] = useState<boolean>(isChristmasSeason);
+  const [christmasEffectsEnabled, setChristmasEffectsEnabled] = useState<boolean>(() =>
+    getChristmasEffectsPreference(),
+  );
 
   // Stored custom campaigns created by user
   const [localExtraCampaigns, setLocalExtraCampaigns] = useState<CampaignBase[]>(() => {
@@ -357,7 +363,13 @@ export const CampaignHub: FC = () => {
             <button
               type="button"
               className="christmas-toggle-btn"
-              onClick={() => setChristmasEffectsEnabled((prev) => !prev)}
+              onClick={() =>
+                setChristmasEffectsEnabled((prev) => {
+                  const next = !prev;
+                  setChristmasEffectsPreference(next);
+                  return next;
+                })
+              }
               title={showChristmas ? 'Ocultar adornos navideños' : 'Mostrar adornos navideños'}
             >
               <i className={`fas ${showChristmas ? 'fa-snowflake' : 'fa-wand-magic-sparkles'} me-1`} />
