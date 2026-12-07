@@ -19,7 +19,7 @@ export const ChristmasTree: FC = () => {
     >
       <div className="tree-ambient-glow" aria-hidden="true" />
       <svg
-        viewBox="0 0 220 350"
+        viewBox="0 -8 220 362"
         className="christmas-tree-svg"
         xmlns="http://www.w3.org/2000/svg"
       >
