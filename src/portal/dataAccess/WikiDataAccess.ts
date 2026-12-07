@@ -4,6 +4,8 @@
  * and contain zero unhandled throw statements.
  */
 
+import { ref, set, onValue } from 'firebase/database';
+import { db } from '../firebase';
 import { BTTF_WIKI_SEED } from '../data/bttf-wiki.seed';
 import {
   EONES_WIKI_SEED,
@@ -18,7 +20,116 @@ import {
 } from '../models/Wiki/WikiModels';
 import { CampaignDataAccess } from './CampaignDataAccess';
 
+interface WikiFirebasePayload {
+  customArticles?: WikiArticleBase[];
+  deletedSlugs?: string[];
+  folderOrder?: string[];
+  overrides?: Record<string, string>;
+}
+
 export class WikiDataAccess {
+  /**
+   * Synchronizes local wiki state (custom articles, overrides, deleted slugs, folder order)
+   * to Firebase Realtime Database so changes persist across browsers and reloads.
+   */
+  private static syncCampaignToFirebase(campaignID: string): void {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return;
+
+      const payload: WikiFirebasePayload = {};
+
+      const customRaw = localStorage.getItem(`wiki_custom_articles_${campaignID}`);
+      if (customRaw) {
+        payload.customArticles = JSON.parse(customRaw);
+      }
+
+      const deletedRaw = localStorage.getItem(`wiki_deleted_slugs_${campaignID}`);
+      if (deletedRaw) {
+        payload.deletedSlugs = JSON.parse(deletedRaw);
+      }
+
+      const orderRaw = localStorage.getItem(`wiki_folder_order_${campaignID}`);
+      if (orderRaw) {
+        payload.folderOrder = JSON.parse(orderRaw);
+      }
+
+      const overridePrefix = `wiki_override_${campaignID}_`;
+      const overrides: Record<string, string> = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(overridePrefix)) {
+          const slug = key.substring(overridePrefix.length);
+          const val = localStorage.getItem(key);
+          if (slug && val !== null) {
+            overrides[slug] = val;
+          }
+        }
+      }
+      if (Object.keys(overrides).length > 0) {
+        payload.overrides = overrides;
+      }
+
+      const sanitized = JSON.parse(JSON.stringify(payload));
+      const wikiRef = ref(db, `wiki/${campaignID}`);
+      set(wikiRef, sanitized).catch((err) => {
+        console.warn('No se pudo sincronizar la wiki con Firebase:', err);
+      });
+    } catch (err) {
+      console.warn('Error preparando sincronización de wiki:', err);
+    }
+  }
+
+  /**
+   * Subscribes to Firebase Realtime Database updates for a campaign's wiki.
+   */
+  public static SubscribeCampaignWiki(
+    campaignID: string,
+    onUpdated: () => void,
+  ): () => void {
+    const wikiRef = ref(db, `wiki/${campaignID}`);
+    return onValue(
+      wikiRef,
+      (snapshot) => {
+        const data = snapshot.val() as WikiFirebasePayload | null;
+        if (!data || typeof window === 'undefined' || !window.localStorage) return;
+
+        try {
+          if (Array.isArray(data.customArticles)) {
+            localStorage.setItem(
+              `wiki_custom_articles_${campaignID}`,
+              JSON.stringify(data.customArticles),
+            );
+          }
+          if (Array.isArray(data.deletedSlugs)) {
+            localStorage.setItem(
+              `wiki_deleted_slugs_${campaignID}`,
+              JSON.stringify(data.deletedSlugs),
+            );
+          }
+          if (Array.isArray(data.folderOrder)) {
+            localStorage.setItem(
+              `wiki_folder_order_${campaignID}`,
+              JSON.stringify(data.folderOrder),
+            );
+          }
+          if (data.overrides && typeof data.overrides === 'object') {
+            Object.entries(data.overrides).forEach(([slug, content]) => {
+              if (typeof content === 'string') {
+                localStorage.setItem(`wiki_override_${campaignID}_${slug}`, content);
+              }
+            });
+          }
+          onUpdated();
+        } catch (err) {
+          console.warn('Error aplicando datos de wiki desde Firebase:', err);
+        }
+      },
+      (err) => {
+        console.warn('Error en suscripción de wiki Firebase:', err);
+      },
+    );
+  }
+
   /**
    * Helper to retrieve all articles for a specific campaign, merging base seeds,
    * dynamically generated fallbacks for custom campaigns, and user created/edited articles.
@@ -320,6 +431,20 @@ export class WikiDataAccess {
 
       localStorage.setItem(storageKey, JSON.stringify(updatedList));
 
+      const deletedKey = `wiki_deleted_slugs_${article.CampaignID}`;
+      const deletedRaw = localStorage.getItem(deletedKey);
+      if (deletedRaw) {
+        const deletedSlugs: string[] = JSON.parse(deletedRaw);
+        if (Array.isArray(deletedSlugs) && deletedSlugs.includes(article.ArticleSlug)) {
+          localStorage.setItem(
+            deletedKey,
+            JSON.stringify(deletedSlugs.filter((s) => s !== article.ArticleSlug)),
+          );
+        }
+      }
+
+      this.syncCampaignToFirebase(article.CampaignID);
+
       return {
         CodeNumber: 201,
         CodeName: 'Created',
@@ -371,6 +496,8 @@ export class WikiDataAccess {
         }
       }
 
+      this.syncCampaignToFirebase(campaignID);
+
       return true;
     } catch {
       return false;
@@ -407,6 +534,7 @@ export class WikiDataAccess {
         deletedKey,
         JSON.stringify(Array.from(new Set([...prevDeleted, canonicalSlug]))),
       );
+      this.syncCampaignToFirebase(campaignID);
 
       return {
         CodeNumber: 200,
@@ -487,6 +615,7 @@ export class WikiDataAccess {
       }
 
       localStorage.setItem(storageKey, JSON.stringify(updatedList));
+      this.syncCampaignToFirebase(campaignID);
 
       return {
         CodeNumber: 200,
@@ -566,6 +695,7 @@ export class WikiDataAccess {
       const updatedList = [...existing];
       updatedList.splice(sourceIdx + 1, 0, duplicated);
       localStorage.setItem(storageKey, JSON.stringify(updatedList));
+      this.syncCampaignToFirebase(campaignID);
 
       return {
         CodeNumber: 201,
@@ -658,6 +788,7 @@ export class WikiDataAccess {
       }
 
       localStorage.setItem(storageKey, JSON.stringify(updatedList));
+      this.syncCampaignToFirebase(campaignID);
 
       return {
         CodeNumber: 200,
@@ -756,6 +887,7 @@ export class WikiDataAccess {
         const nextOrder = currentOrder.map((f) => (f === cleanOld ? cleanNew : f));
         this.SaveFolderOrder(campaignID, Array.from(new Set(nextOrder)));
       }
+      this.syncCampaignToFirebase(campaignID);
 
       return {
         CodeNumber: 200,
@@ -865,6 +997,7 @@ export class WikiDataAccess {
           currentOrder.filter((f) => f !== cleanTarget),
         );
       }
+      this.syncCampaignToFirebase(campaignID);
 
       return {
         CodeNumber: 200,
@@ -960,6 +1093,7 @@ export class WikiDataAccess {
         }
         this.SaveFolderOrder(campaignID, nextOrder);
       }
+      this.syncCampaignToFirebase(campaignID);
 
       return {
         CodeNumber: 201,
@@ -1003,6 +1137,7 @@ export class WikiDataAccess {
     try {
       if (typeof window === 'undefined' || !window.localStorage) return false;
       localStorage.setItem(`wiki_folder_order_${campaignID}`, JSON.stringify(order));
+      this.syncCampaignToFirebase(campaignID);
       return true;
     } catch {
       return false;
@@ -1018,6 +1153,7 @@ export class WikiDataAccess {
       const canonicalSlug = this.ResolveAlias(campaignID, articleSlug);
       const overrideKey = `wiki_override_${campaignID}_${canonicalSlug}`;
       localStorage.removeItem(overrideKey);
+      this.syncCampaignToFirebase(campaignID);
       return true;
     } catch {
       return false;

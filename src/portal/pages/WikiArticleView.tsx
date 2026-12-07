@@ -94,7 +94,7 @@ export const WikiArticleView: FC = () => {
 
   useEffect(() => {
     setFolderOrder(WikiDataAccess.GetFolderOrder(campaignID));
-  }, [campaignID]);
+  }, [campaignID, articles]);
 
   return (
     <div className="wiki-view-container">

@@ -196,6 +196,8 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
     setDragOverFolder(null);
   };
 
+  const debugSuffix = isDebug ? '?debug=1' : '';
+
   return (
     <aside className="wiki-sidebar" aria-label="Navegación de la Wiki">
       <div className="sidebar-header">
@@ -215,7 +217,7 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
         </div>
 
         <Link
-          to={`/wiki/${campaign?.CampaignID || 'bttf'}`}
+          to={`/wiki/${campaign?.CampaignID || 'bttf'}${debugSuffix}`}
           className={`sidebar-home-btn ${!activeSlug || activeSlug === 'home' ? 'active' : ''}`}
           title="Ir a la página principal de la Wiki para buscar palabras clave o explorar categorías"
         >
@@ -258,7 +260,7 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
             {searchResults.map((item) => (
               <Link
                 key={item.ArticleID}
-                to={`/wiki/${item.CampaignID}/${item.ArticleSlug}`}
+                to={`/wiki/${item.CampaignID}/${item.ArticleSlug}${debugSuffix}`}
                 className="dropdown-item"
                 onClick={() => {
                   setShowSearchDropdown(false);
@@ -464,7 +466,7 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
                             </div>
                           ) : (
                             <Link
-                              to={`/wiki/${art.CampaignID}/${art.ArticleSlug}`}
+                              to={`/wiki/${art.CampaignID}/${art.ArticleSlug}${debugSuffix}`}
                               className={isActive ? 'active' : ''}
                               title={
                                 isDebug

@@ -85,13 +85,8 @@ export function useWikiViewModel(
     fetchArticles();
   }, [fetchArticles]);
 
-  const handleRefresh = useCallback(() => {
-    fetchArticles();
-    fetchCategories();
-  }, [fetchArticles, fetchCategories]);
-
   // Resolve and load active article
-  useEffect(() => {
+  const fetchCurrentArticle = useCallback(() => {
     if (!activeSlug || activeSlug === 'home') {
       setCurrentArticle(null);
       setErrorMessage(null);
@@ -107,6 +102,24 @@ export function useWikiViewModel(
       setErrorMessage(`El artículo '${activeSlug}' no existe en la base de datos.`);
     }
   }, [campaignID, activeSlug]);
+
+  useEffect(() => {
+    fetchCurrentArticle();
+  }, [fetchCurrentArticle]);
+
+  const handleRefresh = useCallback(() => {
+    fetchArticles();
+    fetchCategories();
+    fetchCurrentArticle();
+  }, [fetchArticles, fetchCategories, fetchCurrentArticle]);
+
+  // Subscribe to Firebase Realtime Database wiki updates
+  useEffect(() => {
+    const unsubscribe = WikiDataAccess.SubscribeCampaignWiki(campaignID, handleRefresh);
+    return () => {
+      unsubscribe();
+    };
+  }, [campaignID, handleRefresh]);
 
   // Search results computed via DataAccess
   const searchResults = useMemo(() => {
