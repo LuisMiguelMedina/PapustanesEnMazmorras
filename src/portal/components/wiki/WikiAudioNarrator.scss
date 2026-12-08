@@ -4,6 +4,7 @@
 
 .wiki-audio-narrator-bar {
   position: relative;
+  z-index: 50;
   background: linear-gradient(135deg, rgba(13, 20, 32, 0.95) 0%, rgba(9, 13, 22, 0.98) 100%);
   border: 1px solid rgba(57, 197, 187, 0.35);
   border-left: 3px solid #39c5bb;
