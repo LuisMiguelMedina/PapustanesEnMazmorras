@@ -301,6 +301,108 @@
           border-color: #39c5bb;
         }
       }
+
+      .fixed-voice-badge {
+        background: #060910;
+        border: 1px solid rgba(57, 197, 187, 0.35);
+        color: #39c5bb;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.74rem;
+        padding: 6px 8px;
+        border-radius: 4px;
+      }
+    }
+  }
+
+  /* ---------------- INLINE SCRIPT EDITOR ---------------- */
+  .narrator-script-editor {
+    flex-basis: 100%;
+    margin-top: 0.5rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(57, 197, 187, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    .script-editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      font-weight: 700;
+
+      .custom-badge {
+        color: #e05697;
+        font-style: normal;
+        font-size: 0.75rem;
+        margin-left: 0.35rem;
+      }
+
+      small {
+        color: #94a3b8;
+        font-weight: 400;
+        font-size: 0.72rem;
+      }
+    }
+
+    textarea {
+      width: 100%;
+      background: #060910;
+      border: 1px solid rgba(57, 197, 187, 0.35);
+      border-radius: 6px;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      padding: 0.65rem 0.75rem;
+      resize: vertical;
+      outline: none;
+
+      &:focus {
+        border-color: #39c5bb;
+        box-shadow: 0 0 0 2px rgba(57, 197, 187, 0.15);
+      }
+    }
+
+    .script-editor-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+
+      button {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.4rem 0.85rem;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-script-reset {
+        background: transparent;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        color: #cbd5e1;
+
+        &:hover {
+          border-color: #94a3b8;
+          color: #ffffff;
+        }
+      }
+
+      .btn-script-save {
+        background: #39c5bb;
+        border: 1px solid #39c5bb;
+        color: #060910;
+
+        &:hover {
+          background: #4fd1c5;
+        }
+      }
     }
   }
 }

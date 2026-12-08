@@ -198,41 +198,70 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [pitch, setPitch] = useState<number>(1.4); // Miku vocaloid high-pitch
   const [rate, setRate] = useState<number>(1.04); // Energetic anime cadence
-  const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
-  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [fixedVoice, setFixedVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [showSettings, setShowSettings] = useState<boolean>(false);
+  const [showScriptEditor, setShowScriptEditor] = useState<boolean>(false);
+  const [customScript, setCustomScript] = useState<string | null>(null);
+  const [scriptDraft, setScriptDraft] = useState<string>('');
 
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const isSpeechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  const scriptStorageKey = `wiki_tts_script_${articleTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
-  // Extract clean narrative segments for this article
-  const segments = useMemo(() => {
+  // Load saved custom script for this article if present
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    try {
+      const saved = localStorage.getItem(scriptStorageKey);
+      setCustomScript(saved && saved.trim().length > 0 ? saved : null);
+    } catch {
+      setCustomScript(null);
+    }
+  }, [scriptStorageKey]);
+
+  // Extract clean narrative segments for this article (or from custom script)
+  const defaultSegments = useMemo(() => {
     return extractNarrativeSegments(content, articleTitle);
   }, [content, articleTitle]);
 
-  // Load browser voices and pick the best feminine/vocaloid match
+  const segments = useMemo<NarratorSegment[]>(() => {
+    if (customScript !== null) {
+      const lines = customScript
+        .split(/\n+/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+      if (lines.length > 0) {
+        return lines.map((line, idx) => ({
+          id: `seg-custom-${idx}`,
+          type: idx === 0 ? 'title' : 'paragraph',
+          rawText: line,
+          speechText: line,
+        }));
+      }
+    }
+    return defaultSegments;
+  }, [customScript, defaultSegments]);
+
+  // Load browser voices and lock to the fixed Spanish female voice (Microsoft Sabina prioritized)
   useEffect(() => {
     if (!isSpeechSupported) return;
 
     const updateVoices = () => {
       const voices = window.speechSynthesis.getVoices();
-      setAvailableVoices(voices);
 
-      // Prioritize Spanish female voices (Sabina, Helena, Paulina, Laura, Monica, etc.)
+      // Fixed voice priority: Microsoft Sabina (es-MX) -> other Spanish female -> any Spanish -> Japanese
+      const sabina = voices.find(
+        (v) => v.lang.startsWith('es') && /sabina/i.test(v.name),
+      );
       const femaleSpanish = voices.find(
         (v) =>
           v.lang.startsWith('es') &&
           /sabina|helena|paulina|laura|monica|rosa|dalia|elvira|female|femenin/i.test(v.name),
       );
-
-      // Fallback: Any Spanish voice
       const anySpanish = voices.find((v) => v.lang.startsWith('es'));
-
-      // Fallback: Japanese or cute voice
       const anyJapanese = voices.find((v) => v.lang.startsWith('ja'));
 
-      const best = femaleSpanish || anySpanish || anyJapanese || voices[0] || null;
-      setSelectedVoice(best);
+      setFixedVoice(sabina || femaleSpanish || anySpanish || anyJapanese || voices[0] || null);
     };
 
     updateVoices();
@@ -273,8 +302,8 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
 
       utterance.pitch = pitch;
       utterance.rate = rate;
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
+      if (fixedVoice) {
+        utterance.voice = fixedVoice;
       }
 
       utterance.onend = () => {
@@ -308,7 +337,7 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
 
       window.speechSynthesis.speak(utterance);
     },
-    [isSpeechSupported, segments, pitch, rate, selectedVoice, onActiveIndexChange],
+    [isSpeechSupported, segments, pitch, rate, fixedVoice, onActiveIndexChange],
   );
 
   const handlePlay = () => {
@@ -454,8 +483,30 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
 
         <button
           type="button"
+          className={`btn-narrator-settings ${showScriptEditor ? 'active' : ''}`}
+          onClick={() => {
+            if (!showScriptEditor) {
+              setScriptDraft(
+                customScript !== null
+                  ? customScript
+                  : defaultSegments.map((s) => s.speechText).join('\n\n'),
+              );
+              setShowSettings(false);
+            }
+            setShowScriptEditor(!showScriptEditor);
+          }}
+          title="Editar guion de lectura TTS"
+        >
+          <i className="fas fa-scroll" />
+        </button>
+
+        <button
+          type="button"
           className={`btn-narrator-settings ${showSettings ? 'active' : ''}`}
-          onClick={() => setShowSettings(!showSettings)}
+          onClick={() => {
+            setShowSettings(!showSettings);
+            setShowScriptEditor(false);
+          }}
           title="Ajustes de voz Miku (Tono / Velocidad)"
         >
           <i className="fas fa-sliders" />
@@ -495,26 +546,69 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
             />
           </div>
 
-          {availableVoices.length > 0 && (
-            <div className="settings-row">
-              <label>Voz Sintética Base:</label>
-              <select
-                value={selectedVoice?.name || ''}
-                onChange={(e) => {
-                  const v = availableVoices.find((voice) => voice.name === e.target.value);
-                  if (v) setSelectedVoice(v);
-                }}
-              >
-                {availableVoices
-                  .filter((v) => v.lang.startsWith('es') || v.lang.startsWith('ja'))
-                  .map((v) => (
-                    <option key={v.name} value={v.name}>
-                      {v.name} ({v.lang})
-                    </option>
-                  ))}
-              </select>
+          <div className="settings-row">
+            <label>
+              <span>Voz Sintética Fija:</span>
+              <i className="fas fa-lock" title="Voz bloqueada" />
+            </label>
+            <div className="fixed-voice-badge">
+              {fixedVoice ? `${fixedVoice.name} (${fixedVoice.lang})` : 'Microsoft Sabina - Spanish (Mexico)'}
             </div>
-          )}
+          </div>
+        </div>
+      )}
+
+      {/* Inline TTS Script (Guion) Editor */}
+      {showScriptEditor && (
+        <div className="narrator-script-editor">
+          <div className="script-editor-header">
+            <span>
+              <i className="fas fa-scroll me-2" />
+              Guion de Narración TTS {customScript !== null && <em className="custom-badge">(Personalizado)</em>}
+            </span>
+            <small>Cada línea o párrafo se lee como un segmento.</small>
+          </div>
+          <textarea
+            rows={7}
+            value={scriptDraft}
+            onChange={(e) => setScriptDraft(e.target.value)}
+            placeholder="Escribe o edita aquí el guion que leerá la voz TTS..."
+          />
+          <div className="script-editor-actions">
+            <button
+              type="button"
+              className="btn-script-reset"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.localStorage) {
+                  localStorage.removeItem(scriptStorageKey);
+                }
+                setCustomScript(null);
+                setScriptDraft(defaultSegments.map((s) => s.speechText).join('\n\n'));
+                handleStop();
+              }}
+            >
+              Restaurar Original
+            </button>
+            <button
+              type="button"
+              className="btn-script-save"
+              onClick={() => {
+                const trimmed = scriptDraft.trim();
+                if (typeof window !== 'undefined' && window.localStorage) {
+                  if (trimmed.length > 0) {
+                    localStorage.setItem(scriptStorageKey, trimmed);
+                  } else {
+                    localStorage.removeItem(scriptStorageKey);
+                  }
+                }
+                setCustomScript(trimmed.length > 0 ? trimmed : null);
+                handleStop();
+                setShowScriptEditor(false);
+              }}
+            >
+              Guardar Guion
+            </button>
+          </div>
         </div>
       )}
     </div>
