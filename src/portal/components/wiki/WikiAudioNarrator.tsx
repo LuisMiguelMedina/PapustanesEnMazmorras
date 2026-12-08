@@ -195,7 +195,6 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
 }) => {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [pitch, setPitch] = useState<number>(1.4); // Miku vocaloid high-pitch
   const [rate, setRate] = useState<number>(1.04); // Energetic anime cadence
   const [fixedVoice, setFixedVoice] = useState<SpeechSynthesisVoice | null>(null);
@@ -219,28 +218,30 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
     }
   }, [scriptStorageKey]);
 
-  // Extract clean narrative segments for this article (or from custom script)
+  // Extract clean narrative text for this article (single continuous narration)
   const defaultSegments = useMemo(() => {
     return extractNarrativeSegments(content, articleTitle);
   }, [content, articleTitle]);
 
-  const segments = useMemo<NarratorSegment[]>(() => {
-    if (customScript !== null) {
-      const lines = customScript
+  const defaultFullText = useMemo(() => {
+    return defaultSegments.map((s) => s.speechText).join(' ');
+  }, [defaultSegments]);
+
+  const fullSpeechText = useMemo(() => {
+    if (customScript !== null && customScript.trim().length > 0) {
+      return customScript
         .split(/\n+/)
         .map((l) => l.trim())
-        .filter((l) => l.length > 0);
-      if (lines.length > 0) {
-        return lines.map((line, idx) => ({
-          id: `seg-custom-${idx}`,
-          type: idx === 0 ? 'title' : 'paragraph',
-          rawText: line,
-          speechText: line,
-        }));
-      }
+        .filter((l) => l.length > 0)
+        .join(' ');
     }
-    return defaultSegments;
-  }, [customScript, defaultSegments]);
+    return defaultFullText;
+  }, [customScript, defaultFullText]);
+
+  const resumeCharOffsetRef = useRef<number>(0);
+  const utteranceBaseOffsetRef = useRef<number>(0);
+  const intentionalCancelRef = useRef<boolean>(false);
+  const [spokenPreviewIdx, setSpokenPreviewIdx] = useState<number>(0);
 
   // Load browser voices and lock to the fixed Spanish female voice (Microsoft Sabina prioritized)
   useEffect(() => {
@@ -269,6 +270,7 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
 
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        intentionalCancelRef.current = true;
         window.speechSynthesis.cancel();
       }
     };
@@ -277,117 +279,128 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
   // Stop speech when content or article changes
   useEffect(() => {
     if (isSpeechSupported) {
+      intentionalCancelRef.current = true;
       window.speechSynthesis.cancel();
+      resumeCharOffsetRef.current = 0;
+      utteranceBaseOffsetRef.current = 0;
+      setSpokenPreviewIdx(0);
       setIsPlaying(false);
       setIsPaused(false);
-      setCurrentIdx(0);
       onActiveIndexChange?.(null);
     }
-  }, [content, articleTitle, isSpeechSupported]);
+  }, [content, articleTitle, isSpeechSupported, onActiveIndexChange]);
 
-  // Speak a specific segment index
-  const speakSegment = useCallback(
-    (index: number) => {
-      if (!isSpeechSupported || index >= segments.length) {
+  // Speak continuously from a given character offset
+  const speakFromOffset = useCallback(
+    (startOffset: number) => {
+      if (!isSpeechSupported || !fullSpeechText) {
         setIsPlaying(false);
         setIsPaused(false);
-        setCurrentIdx(0);
         onActiveIndexChange?.(null);
         return;
       }
 
-      window.speechSynthesis.cancel();
-      const segment = segments[index];
-      const utterance = new SpeechSynthesisUtterance(segment.speechText);
+      const safeOffset = Math.max(0, Math.min(startOffset, fullSpeechText.length));
+      const textToSpeak = fullSpeechText.slice(safeOffset).trimStart();
+      if (!textToSpeak) {
+        resumeCharOffsetRef.current = 0;
+        utteranceBaseOffsetRef.current = 0;
+        setSpokenPreviewIdx(0);
+        setIsPlaying(false);
+        setIsPaused(false);
+        onActiveIndexChange?.(null);
+        return;
+      }
 
+      const adjustedOffset = fullSpeechText.length - textToSpeak.length;
+      utteranceBaseOffsetRef.current = adjustedOffset;
+      resumeCharOffsetRef.current = adjustedOffset;
+
+      intentionalCancelRef.current = true;
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
       utterance.pitch = pitch;
       utterance.rate = rate;
       if (fixedVoice) {
         utterance.voice = fixedVoice;
       }
 
+      utterance.onboundary = (e) => {
+        const globalIdx = utteranceBaseOffsetRef.current + (e.charIndex || 0);
+        resumeCharOffsetRef.current = globalIdx;
+        setSpokenPreviewIdx(globalIdx);
+      };
+
       utterance.onend = () => {
-        const next = index + 1;
-        if (next < segments.length) {
-          setCurrentIdx(next);
-          onActiveIndexChange?.(next);
-          speakSegment(next);
-        } else {
-          setIsPlaying(false);
-          setIsPaused(false);
-          setCurrentIdx(0);
-          onActiveIndexChange?.(null);
+        if (intentionalCancelRef.current) {
+          intentionalCancelRef.current = false;
+          return;
         }
+        resumeCharOffsetRef.current = 0;
+        utteranceBaseOffsetRef.current = 0;
+        setSpokenPreviewIdx(0);
+        setIsPlaying(false);
+        setIsPaused(false);
+        onActiveIndexChange?.(null);
       };
 
       utterance.onerror = (e) => {
-        if (e.error !== 'canceled') {
-          console.warn('TTS error:', e);
-          setIsPlaying(false);
-          setIsPaused(false);
-          onActiveIndexChange?.(null);
+        if (intentionalCancelRef.current || e.error === 'canceled' || e.error === 'interrupted') {
+          intentionalCancelRef.current = false;
+          return;
         }
+        console.warn('TTS error:', e);
+        setIsPlaying(false);
+        setIsPaused(false);
+        onActiveIndexChange?.(null);
       };
 
+      intentionalCancelRef.current = false;
       utteranceRef.current = utterance;
-      setCurrentIdx(index);
-      onActiveIndexChange?.(index);
+      setSpokenPreviewIdx(adjustedOffset);
+      onActiveIndexChange?.(0);
       setIsPlaying(true);
       setIsPaused(false);
 
       window.speechSynthesis.speak(utterance);
     },
-    [isSpeechSupported, segments, pitch, rate, fixedVoice, onActiveIndexChange],
+    [isSpeechSupported, fullSpeechText, pitch, rate, fixedVoice, onActiveIndexChange],
   );
 
   const handlePlay = () => {
     if (!isSpeechSupported) return;
     if (isPaused) {
-      window.speechSynthesis.resume();
-      setIsPaused(false);
-      setIsPlaying(true);
+      speakFromOffset(resumeCharOffsetRef.current);
     } else {
-      speakSegment(currentIdx);
+      resumeCharOffsetRef.current = 0;
+      speakFromOffset(0);
     }
   };
 
   const handlePause = () => {
     if (!isSpeechSupported) return;
-    window.speechSynthesis.pause();
+    intentionalCancelRef.current = true;
+    window.speechSynthesis.cancel();
     setIsPaused(true);
     setIsPlaying(false);
   };
 
   const handleStop = () => {
     if (!isSpeechSupported) return;
+    intentionalCancelRef.current = true;
     window.speechSynthesis.cancel();
+    resumeCharOffsetRef.current = 0;
+    utteranceBaseOffsetRef.current = 0;
+    setSpokenPreviewIdx(0);
     setIsPlaying(false);
     setIsPaused(false);
-    setCurrentIdx(0);
     onActiveIndexChange?.(null);
   };
 
-  const handleNext = () => {
-    if (currentIdx + 1 < segments.length) {
-      speakSegment(currentIdx + 1);
-    } else {
-      handleStop();
-    }
-  };
-
-  const handlePrev = () => {
-    if (currentIdx > 0) {
-      speakSegment(currentIdx - 1);
-    } else {
-      speakSegment(0);
-    }
-  };
-
-  if (!isSpeechSupported || segments.length === 0) {
+  if (!isSpeechSupported || !fullSpeechText) {
     return null;
   }
-
-  const currentSegment = segments[currentIdx];
 
   return (
     <div className={`wiki-audio-narrator-bar ${isPlaying ? 'is-playing' : ''}`}>
@@ -414,8 +427,10 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
           <div className="narrator-current-text">
             {isPlaying || isPaused ? (
               <span className="playing-label">
-                Párrafo {currentIdx + 1} de {segments.length}:{' '}
-                <strong className="snippet-preview">"{currentSegment?.speechText.substring(0, 55)}…"</strong>
+                {isPaused ? 'Pausado: ' : 'Narrando: '}
+                <strong className="snippet-preview">
+                  "{fullSpeechText.slice(spokenPreviewIdx, spokenPreviewIdx + 55)}…"
+                </strong>
               </span>
             ) : (
               <span className="idle-label">
@@ -428,16 +443,6 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
 
       {/* Playback Controls */}
       <div className="narrator-controls">
-        <button
-          type="button"
-          className="btn-narrator-step"
-          onClick={handlePrev}
-          disabled={currentIdx === 0}
-          title="Párrafo anterior"
-        >
-          <i className="fas fa-backward-step" />
-        </button>
-
         {isPlaying ? (
           <button
             type="button"
@@ -470,16 +475,6 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
             <i className="fas fa-stop" />
           </button>
         )}
-
-        <button
-          type="button"
-          className="btn-narrator-step"
-          onClick={handleNext}
-          disabled={currentIdx >= segments.length - 1}
-          title="Siguiente párrafo"
-        >
-          <i className="fas fa-forward-step" />
-        </button>
 
         <button
           type="button"
@@ -566,7 +561,7 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
               <i className="fas fa-scroll me-2" />
               Guion de Narración TTS {customScript !== null && <em className="custom-badge">(Personalizado)</em>}
             </span>
-            <small>Cada línea o párrafo se lee como un segmento.</small>
+            <small>Todo el guion se lee de corrido en una sola narración continua.</small>
           </div>
           <textarea
             rows={7}
