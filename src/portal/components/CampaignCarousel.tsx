@@ -162,8 +162,7 @@ export const CampaignCarousel: FC<CampaignCarouselProps> = ({
             <span className="slot-badge">Códice de Campañas</span>
             <h3 className="slot-title">Crear Nueva Crónica</h3>
             <p className="slot-desc">
-              Añade un nuevo reino o campaña con su ambientación, Game Master, enlace a Foundry VTT y
-              enciclopedia de lore.
+              Añade un nuevo reino o campaña con su ambientación, Game Master y enciclopedia de lore.
             </p>
             <button
               type="button"

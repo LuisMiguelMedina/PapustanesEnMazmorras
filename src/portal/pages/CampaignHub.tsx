@@ -85,7 +85,6 @@ export const CampaignHub: FC = () => {
   const [newDifficulty, setNewDifficulty] = useState<CampaignDifficultyType>('Intermedio');
   const [newPlayerCount, setNewPlayerCount] = useState<number | ''>('');
   const [newStartDate, setNewStartDate] = useState<string>('');
-  const [newFoundryUrl, setNewFoundryUrl] = useState<string>('');
   const [newCoverUrl, setNewCoverUrl] = useState<string>('');
   const [newBorderColor, setNewBorderColor] = useState<string>('');
   const [newButtonColor, setNewButtonColor] = useState<string>('');
@@ -102,7 +101,6 @@ export const CampaignHub: FC = () => {
   const [editDifficulty, setEditDifficulty] = useState<CampaignDifficultyType>('Intermedio');
   const [editStatus, setEditStatus] = useState<CampaignStatusType>('ACTIVE');
   const [editCoverUrl, setEditCoverUrl] = useState<string>('');
-  const [editFoundryUrl, setEditFoundryUrl] = useState<string>('');
   const [editDesc, setEditDesc] = useState<string>('');
   const [editBorderColor, setEditBorderColor] = useState<string>('');
   const [editButtonColor, setEditButtonColor] = useState<string>('');
@@ -225,7 +223,6 @@ export const CampaignHub: FC = () => {
     setEditDifficulty((camp.CampaignDifficulty as CampaignDifficultyType) || 'Intermedio');
     setEditStatus(camp.CampaignStatus);
     setEditCoverUrl(camp.CampaignCoverUrl || '');
-    setEditFoundryUrl(camp.CampaignFoundryUrl || '');
     setEditDesc(camp.CampaignDescription);
     setEditBorderColor(camp.CampaignBorderColor || '');
     setEditButtonColor(camp.CampaignButtonColor || '');
@@ -247,7 +244,6 @@ export const CampaignHub: FC = () => {
       CampaignDifficulty: editDifficulty,
       CampaignStatus: editStatus,
       CampaignCoverUrl: editCoverUrl.trim() || null,
-      CampaignFoundryUrl: editFoundryUrl.trim() || null,
       CampaignDescription: editDesc.trim(),
       CampaignBorderColor: editBorderColor.trim() || null,
       CampaignButtonColor: editButtonColor.trim() || null,
@@ -297,7 +293,7 @@ export const CampaignHub: FC = () => {
       CampaignBorderColor: newBorderColor.trim() || null,
       CampaignButtonColor: newButtonColor.trim() || null,
       CampaignCustomButtons: newCustomButtons.filter((b) => b.label.trim() && b.url.trim()),
-      CampaignFoundryUrl: newFoundryUrl.trim() || null,
+      CampaignFoundryUrl: null,
       CampaignWikiHomeSlug: slug,
       CampaignTags: ['Comunidad', 'Nuevo Mundo'],
     };
@@ -319,7 +315,6 @@ export const CampaignHub: FC = () => {
     setNewStartDate('');
     setNewPlayerCount('');
     setNewDifficulty('Intermedio');
-    setNewFoundryUrl('');
     setNewCoverUrl('');
     setNewBorderColor('');
     setNewButtonColor('');
@@ -525,25 +520,14 @@ export const CampaignHub: FC = () => {
                 </div>
               </div>
 
-              <div className="row g-2 mb-3">
-                <div className="col-md-6 form-group">
-                  <label>Fecha de Inicio</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: 15 de febrero de 2024"
-                    value={newStartDate}
-                    onChange={(e) => setNewStartDate(e.target.value)}
-                  />
-                </div>
-                <div className="col-md-6 form-group">
-                  <label>Enlace Foundry VTT</label>
-                  <input
-                    type="url"
-                    placeholder="https://..."
-                    value={newFoundryUrl}
-                    onChange={(e) => setNewFoundryUrl(e.target.value)}
-                  />
-                </div>
+              <div className="form-group mb-3">
+                <label>Fecha de Inicio</label>
+                <input
+                  type="text"
+                  placeholder="Ej: 15 de febrero de 2024"
+                  value={newStartDate}
+                  onChange={(e) => setNewStartDate(e.target.value)}
+                />
               </div>
 
               <div className="form-group mb-3">
@@ -880,25 +864,14 @@ export const CampaignHub: FC = () => {
                 </div>
               </div>
 
-              <div className="row g-2 mb-3">
-                <div className="col-md-6 form-group">
-                  <label>Fecha de Inicio</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: 15 de febrero de 2024"
-                    value={editStartDate}
-                    onChange={(e) => setEditStartDate(e.target.value)}
-                  />
-                </div>
-                <div className="col-md-6 form-group">
-                  <label>Enlace Foundry VTT</label>
-                  <input
-                    type="url"
-                    placeholder="https://..."
-                    value={editFoundryUrl}
-                    onChange={(e) => setEditFoundryUrl(e.target.value)}
-                  />
-                </div>
+              <div className="form-group mb-3">
+                <label>Fecha de Inicio</label>
+                <input
+                  type="text"
+                  placeholder="Ej: 15 de febrero de 2024"
+                  value={editStartDate}
+                  onChange={(e) => setEditStartDate(e.target.value)}
+                />
               </div>
 
               <div className="form-group mb-3">
