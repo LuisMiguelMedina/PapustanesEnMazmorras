@@ -1076,7 +1076,10 @@ export class WikiDataAccess {
       const existingFolderNames = new Set<string>();
       existing.forEach((art) => {
         if (art.ArticleIsRedirect) return;
-        const cats = art.ArticleCategories.length > 0 ? art.ArticleCategories : ['General'];
+        const cats =
+          Array.isArray(art.ArticleCategories) && art.ArticleCategories.length > 0
+            ? art.ArticleCategories
+            : ['General'];
         cats.forEach((c) => existingFolderNames.add(c.replace(/^Categor[ií]a:\s*/i, '').trim()));
       });
 
@@ -1096,7 +1099,10 @@ export class WikiDataAccess {
 
       const sourceArticles = existing.filter((art) => {
         if (art.ArticleIsRedirect) return false;
-        const cats = art.ArticleCategories.length > 0 ? art.ArticleCategories : ['General'];
+        const cats =
+          Array.isArray(art.ArticleCategories) && art.ArticleCategories.length > 0
+            ? art.ArticleCategories
+            : ['General'];
         return cats.some((c) => c.replace(/^Categor[ií]a:\s*/i, '').trim() === cleanSource);
       });
 

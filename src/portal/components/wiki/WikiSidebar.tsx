@@ -64,7 +64,10 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
 
     articles.forEach((art) => {
       if (art.ArticleIsRedirect) return;
-      const cats = art.ArticleCategories.length > 0 ? art.ArticleCategories : ['General'];
+      const cats =
+        Array.isArray(art.ArticleCategories) && art.ArticleCategories.length > 0
+          ? art.ArticleCategories
+          : ['General'];
       cats.forEach((cat) => {
         const cleanCat = cat.replace(/^Categor[ií]a:\s*/i, '').trim() || 'General';
         if (!map.has(cleanCat)) {
@@ -319,7 +322,7 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
               >
                 <span className="item-title">{item.ArticleTitle}</span>
                 <span className="item-category">
-                  {item.ArticleCategories.join(', ') || 'General'}
+                  {(item.ArticleCategories || []).join(', ') || 'General'}
                 </span>
               </Link>
             ))}

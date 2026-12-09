@@ -48,7 +48,10 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
 
     articles.forEach((art) => {
       if (art.ArticleIsRedirect) return;
-      const cats = art.ArticleCategories.length > 0 ? art.ArticleCategories : ['General'];
+      const cats =
+        Array.isArray(art.ArticleCategories) && art.ArticleCategories.length > 0
+          ? art.ArticleCategories
+          : ['General'];
       cats.forEach((cat) => {
         const cleanCat = cat.replace(/^Categor[ií]a:\s*/i, '');
         if (!map.has(cleanCat)) {
