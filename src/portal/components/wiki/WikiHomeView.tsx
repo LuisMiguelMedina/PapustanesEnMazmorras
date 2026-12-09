@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CampaignBase } from '../../models/Campaigns/CampaignModels';
 import { WikiArticleBase, WikiCategoryBase } from '../../models/Wiki/WikiModels';
 import { searchWikiArticles, generateExcerpt } from './wikiHelpers';
+import { ScrambleText } from './ScrambleText';
 import './WikiHomeView.scss';
 
 export interface WikiHomeViewProps {
@@ -93,13 +94,26 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
       {/* ---------------- 1. HERO & BRANDING ---------------- */}
       <header className="wiki-home-hero">
         <h1 className="hero-title">
-          {campaign?.CampaignTitle || 'Archivo Multiverse'}
+          <ScrambleText
+            text={campaign?.CampaignTitle || 'Archivo Multiverse'}
+            triggerKey={campaignID}
+            themePreset={themePreset}
+            durationMs={480}
+          />
         </h1>
 
         <p className="hero-description">
           Bienvenido al centro oficial de documentación, lore, facciones, personajes y crónicas de{' '}
-          <strong>{campaign?.CampaignTitle || 'la campaña'}</strong>. Utiliza el buscador para localizar
-          conceptos, subtítulos de reglamentos o etiquetas de facciones.
+          <strong>
+            <ScrambleText
+              text={campaign?.CampaignTitle || 'la campaña'}
+              triggerKey={campaignID}
+              themePreset={themePreset}
+              durationMs={520}
+            />
+          </strong>
+          . Utiliza el buscador para localizar conceptos, subtítulos de reglamentos o etiquetas de
+          facciones.
         </p>
 
         {/* Quick stats chips */}
@@ -323,7 +337,14 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
                         ? 'Relato Principal Grabado'
                         : 'Expediente Principal Recomendado'}
                   </div>
-                  <h2 className="spotlight-title">{featuredArticle.ArticleTitle}</h2>
+                  <h2 className="spotlight-title">
+                    <ScrambleText
+                      text={featuredArticle.ArticleTitle}
+                      triggerKey={campaignID}
+                      themePreset={themePreset}
+                      durationMs={500}
+                    />
+                  </h2>
                   <p className="spotlight-excerpt">
                     {generateExcerpt(featuredArticle.ArticleContent, 280)}
                   </p>

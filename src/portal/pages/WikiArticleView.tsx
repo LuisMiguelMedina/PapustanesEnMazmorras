@@ -1,4 +1,4 @@
-import { FC, useState, useMemo, useEffect, type CSSProperties } from 'react';
+import { FC, useState, useMemo, useEffect, useRef, type CSSProperties } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { WikiContentRenderer } from '../components/wiki/WikiContentRenderer';
 import { WikiInfobox } from '../components/wiki/WikiInfobox';
@@ -8,6 +8,7 @@ import { WikiTableOfContents } from '../components/wiki/WikiTableOfContents';
 import { WikiAudioNarrator } from '../components/wiki/WikiAudioNarrator';
 import { WikiArticleEditorModal } from '../components/wiki/WikiArticleEditorModal';
 import { WikiNewArticleModal } from '../components/wiki/WikiNewArticleModal';
+import { ScrambleText } from '../components/wiki/ScrambleText';
 import {
   WIKI_THEME_PRESET_DEFAULTS,
   WikiThemeModal,
@@ -76,10 +77,20 @@ export const WikiArticleView: FC = () => {
   const [themeConfig, setThemeConfig] = useState<WikiThemeConfig>(() =>
     WikiDataAccess.GetTheme(campaignID),
   );
+  const [isWikiTransitioning, setIsWikiTransitioning] = useState<boolean>(false);
+  const prevCampaignIdRef = useRef<string>(campaignID);
 
   useEffect(() => {
     setCustomContent(null);
     setThemeConfig(WikiDataAccess.GetTheme(campaignID));
+
+    if (prevCampaignIdRef.current !== campaignID) {
+      prevCampaignIdRef.current = campaignID;
+      setIsWikiTransitioning(true);
+      const timer = window.setTimeout(() => setIsWikiTransitioning(false), 480);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
   }, [articleSlug, campaignID]);
 
   const effectiveContent = customContent ?? currentArticle?.ArticleContent ?? '';
@@ -147,13 +158,14 @@ export const WikiArticleView: FC = () => {
 
   return (
     <div
-      className="wiki-view-container"
+      className={`wiki-view-container ${isWikiTransitioning ? 'is-wiki-transitioning' : ''}`}
       data-wiki-theme={themeConfig.preset}
       style={wikiThemeStyle}
     >
       <WikiSidebar
         campaign={campaign}
         campaigns={campaigns}
+        themePreset={themeConfig.preset}
         categories={categories}
         articles={articles}
         activeSlug={currentArticle?.ArticleSlug || (isHomeView ? 'home' : articleSlug)}
@@ -321,7 +333,14 @@ export const WikiArticleView: FC = () => {
                       : 'Expediente de Lore // Base de Datos Central'}
                 </span>
               </div>
-              <h1 className="article-title">{currentArticle.ArticleTitle}</h1>
+              <h1 className="article-title">
+                <ScrambleText
+                  text={currentArticle.ArticleTitle}
+                  triggerKey={`${campaignID}:${currentArticle.ArticleSlug}`}
+                  themePreset={themeConfig.preset}
+                  durationMs={460}
+                />
+              </h1>
               <div className="article-meta-bar">
                 <span>
                   <i

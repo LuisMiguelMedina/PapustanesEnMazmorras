@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { CampaignDataAccess } from '../../dataAccess/CampaignDataAccess';
 import { CampaignBase } from '../../models/Campaigns/CampaignModels';
 import { WikiArticleBase, WikiCategoryBase } from '../../models/Wiki/WikiModels';
+import { ScrambleText } from './ScrambleText';
 import './WikiSidebar.scss';
 
 export interface WikiSidebarProps {
@@ -29,6 +30,7 @@ export interface WikiSidebarProps {
   onDeleteArticle?: (articleSlug: string) => void;
   onDuplicateArticle?: (articleSlug: string) => void;
   onMoveArticleToFolder?: (articleSlug: string, fromFolder: string, toFolder: string) => void;
+  themePreset?: 'tech' | 'medieval' | 'prehistoric';
 }
 
 type ContextMenuState =
@@ -38,6 +40,7 @@ type ContextMenuState =
 export const WikiSidebar: FC<WikiSidebarProps> = ({
   campaign,
   campaigns,
+  themePreset = 'tech',
   articles,
   activeSlug,
   searchQuery,
@@ -262,7 +265,11 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
             className={`sidebar-title-home-link ${!activeSlug || activeSlug === 'home' ? 'active' : ''}`}
             title="Ir al inicio de la Wiki"
           >
-            {campaign?.CampaignTitle || 'Multiverse Lore'}
+            <ScrambleText
+              text={campaign?.CampaignTitle || 'Multiverse Lore'}
+              triggerKey={campaign?.CampaignID}
+              themePreset={themePreset}
+            />
           </Link>
 
           {nextCampaign && (
