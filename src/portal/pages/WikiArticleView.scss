@@ -1,4 +1,4 @@
-﻿.wiki-view-container {
+.wiki-view-container {
   display: flex;
   min-height: calc(100vh - 72px);
   background: #06070d;
@@ -417,6 +417,19 @@
         color: #fdf6e3;
       }
 
+      .sidebar-new-article-btn {
+        background: linear-gradient(135deg, rgba(180, 83, 9, 0.3), rgba(124, 45, 18, 0.24));
+        border-color: rgba(217, 155, 67, 0.55);
+        color: #fde68a;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+
+        &:hover {
+          background: linear-gradient(135deg, rgba(180, 83, 9, 0.5), rgba(124, 45, 18, 0.4));
+          border-color: #f59e0b;
+          color: #ffffff;
+        }
+      }
+
       .nav-section-title {
         color: #d6b888;
         font-family: Georgia, 'Times New Roman', serif;
@@ -441,11 +454,36 @@
       border-radius: 4px;
       margin: 1rem auto;
 
+      .wiki-debug-banner {
+        background: rgba(146, 64, 14, 0.12);
+        border: 1px solid rgba(146, 64, 14, 0.55);
+        color: #5c2808;
+
+        &__exit {
+          border-color: rgba(124, 45, 18, 0.55);
+          color: #6b240c;
+          font-weight: 700;
+
+          &:hover {
+            background: rgba(124, 45, 18, 0.16);
+            color: #2b1d0e;
+          }
+        }
+      }
+
       .wiki-breadcrumbs {
         color: #5c3d1e;
 
         a {
-          color: #7c2d12;
+          color: #8b261d;
+
+          &:hover {
+            color: #4a140f;
+          }
+        }
+
+        .separator {
+          color: #8c6b48;
         }
 
         .current-crumb {
@@ -454,34 +492,33 @@
         }
       }
 
-      .article-header-banner {
+      .article-header {
         border-bottom: 2px solid rgba(139, 90, 43, 0.45);
+
+        .article-badge {
+          color: #6b2e0a;
+          background: rgba(180, 83, 9, 0.14);
+          border-color: rgba(139, 90, 43, 0.45);
+        }
 
         .article-title {
           font-family: Georgia, 'Times New Roman', serif;
           color: #2b1d0e;
-          text-shadow: 0 1px 0 rgba(255, 250, 235, 0.7);
+          text-shadow: 0 1px 0 rgba(255, 250, 235, 0.75);
         }
 
-        .article-subtitle {
+        .article-meta-bar {
           color: #5c3d1e;
-          font-style: italic;
-        }
-
-        .category-badge {
-          color: #5c2808;
-          background: rgba(var(--wiki-accent-rgb, 201, 138, 44), 0.22);
-          border-color: rgba(139, 90, 43, 0.45);
         }
 
         .btn-edit-article,
         .btn-delete-article {
           color: #2b1d0e;
-          background: rgba(var(--wiki-btn-rgb, 154, 52, 18), 0.14);
-          border-color: rgba(var(--wiki-accent-rgb, 201, 138, 44), 0.65);
+          background: rgba(154, 52, 18, 0.12);
+          border-color: rgba(139, 90, 43, 0.55);
 
           &:hover {
-            background: rgba(var(--wiki-btn-rgb, 154, 52, 18), 0.28);
+            background: rgba(154, 52, 18, 0.24);
             color: #1a0f05;
           }
         }
@@ -520,26 +557,289 @@
       }
 
       .wiki-home-view {
-        .home-hero-card,
-        .home-search-card,
-        .home-category-card,
-        .home-article-card {
-          background: rgba(255, 249, 232, 0.65);
-          border: 1px solid rgba(139, 90, 43, 0.4);
-          color: #2b1d0e;
-          box-shadow: 0 4px 14px rgba(87, 52, 19, 0.14);
+        .wiki-home-hero {
+          border-bottom-color: rgba(139, 90, 43, 0.35);
 
-          h1,
-          h2,
-          h3,
-          h4 {
-            color: #3b1c0a;
-            font-family: Georgia, 'Times New Roman', serif;
+          .hero-badge {
+            background: rgba(180, 83, 9, 0.14);
+            border-color: rgba(139, 90, 43, 0.5);
+            color: #6b2e0a;
           }
 
-          p,
-          span {
-            color: #4f361d;
+          .hero-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            color: #2b1d0e;
+            text-shadow: 0 1px 0 rgba(255, 250, 235, 0.8);
+          }
+
+          .hero-description {
+            font-family: Georgia, 'Times New Roman', serif;
+            color: #4a3219;
+
+            strong {
+              color: #2b1d0e;
+            }
+          }
+
+          .hero-stats-row .stat-chip {
+            background: rgba(255, 249, 232, 0.78);
+            border: 1px solid rgba(139, 90, 43, 0.42);
+            color: #4a3219;
+
+            strong {
+              color: #2b1d0e;
+            }
+          }
+
+          .hero-action-row .btn-create-article-hero {
+            background: linear-gradient(135deg, #8b261d 0%, #6b1c15 100%);
+            border: 1px solid #b45309;
+            color: #fdf6e3;
+            box-shadow: 0 4px 14px rgba(92, 32, 12, 0.28);
+
+            &:hover {
+              background: linear-gradient(135deg, #a12d22 0%, #7c2219 100%);
+              box-shadow: 0 6px 18px rgba(92, 32, 12, 0.38);
+            }
+          }
+        }
+
+        .wiki-search-portal-section {
+          background: rgba(255, 249, 232, 0.72);
+          border: 1px solid rgba(139, 90, 43, 0.42);
+          box-shadow: 0 6px 20px rgba(87, 52, 19, 0.12);
+
+          .search-portal-input-container {
+            .search-icon {
+              color: #8b261d;
+            }
+
+            .search-portal-input {
+              background: #fdf6e3;
+              border-color: rgba(139, 90, 43, 0.45);
+              color: #2b1d0e;
+              box-shadow: inset 0 2px 4px rgba(87, 52, 19, 0.12);
+
+              &::placeholder {
+                color: #7c5c3a;
+              }
+
+              &:focus {
+                background: #fffdf7;
+                border-color: #9a3412;
+                box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.2);
+              }
+            }
+
+            .btn-clear-search {
+              color: #7c5c3a;
+
+              &:hover {
+                color: #2b1d0e;
+              }
+            }
+          }
+
+          .wiki-tags-filter-bar {
+            .tags-label {
+              color: #5c3d1e;
+            }
+
+            .filter-pill {
+              background: rgba(244, 230, 195, 0.85);
+              border-color: rgba(139, 90, 43, 0.4);
+              color: #3b1c0a;
+
+              .pill-count {
+                background: rgba(139, 90, 43, 0.16);
+                color: #3b1c0a;
+              }
+
+              &:hover {
+                border-color: #9a3412;
+                color: #7c2d12;
+              }
+
+              &.active {
+                background: #8b261d;
+                border-color: #6b1c15;
+                color: #fdf6e3;
+                box-shadow: 0 2px 8px rgba(139, 38, 29, 0.3);
+
+                .pill-count {
+                  background: rgba(255, 255, 255, 0.22);
+                  color: #fdf6e3;
+                }
+              }
+            }
+          }
+        }
+
+        .wiki-search-results-section {
+          .results-header .results-heading {
+            font-family: Georgia, 'Times New Roman', serif;
+            color: #2b1d0e;
+          }
+
+          .results-grid .search-result-card {
+            background: rgba(255, 249, 232, 0.8);
+            border: 1px solid rgba(139, 90, 43, 0.38);
+            border-left: 3px solid #8b261d;
+
+            .result-card-title {
+              color: #2b1d0e;
+            }
+
+            .result-card-excerpt {
+              color: #4a3219;
+            }
+          }
+        }
+
+        .wiki-spotlight-section .spotlight-card {
+          background: linear-gradient(
+            135deg,
+            rgba(255, 249, 232, 0.85) 0%,
+            rgba(244, 230, 195, 0.9) 100%
+          );
+          border: 1px solid rgba(139, 90, 43, 0.45);
+          box-shadow: 0 8px 24px rgba(87, 52, 19, 0.16);
+
+          .spotlight-content {
+            .spotlight-tag {
+              color: #8b261d;
+            }
+
+            .spotlight-title {
+              font-family: Georgia, 'Times New Roman', serif;
+              color: #2b1d0e;
+            }
+
+            .spotlight-excerpt {
+              font-family: Georgia, 'Times New Roman', serif;
+              color: #4a3219;
+            }
+
+            .spotlight-actions .btn-spotlight-read {
+              background: linear-gradient(135deg, #8b261d 0%, #6b1c15 100%);
+              color: #fdf6e3;
+              box-shadow: 0 4px 12px rgba(92, 32, 12, 0.28);
+
+              &:hover {
+                color: #ffffff;
+                box-shadow: 0 6px 18px rgba(92, 32, 12, 0.4);
+              }
+            }
+          }
+
+          .spotlight-infobox-preview {
+            background: rgba(244, 230, 195, 0.78);
+            border-color: rgba(139, 90, 43, 0.4);
+            color: #2b1d0e;
+          }
+        }
+
+        .wiki-directory-section {
+          .directory-header {
+            border-bottom-color: rgba(139, 90, 43, 0.3);
+
+            .directory-title-wrap {
+              h2 {
+                font-family: Georgia, 'Times New Roman', serif;
+                color: #2b1d0e;
+              }
+
+              p {
+                color: #5c3d1e;
+              }
+            }
+
+            .directory-mode-toggle {
+              background: rgba(244, 230, 195, 0.8);
+              border-color: rgba(139, 90, 43, 0.4);
+
+              .btn-mode {
+                color: #5c3d1e;
+
+                &:hover {
+                  color: #2b1d0e;
+                }
+
+                &.active {
+                  background: #8b261d;
+                  color: #fdf6e3;
+                  border-color: #6b1c15;
+                }
+              }
+            }
+          }
+
+          .category-directory-grid .category-group-card {
+            background: rgba(255, 249, 232, 0.78);
+            border: 1px solid rgba(139, 90, 43, 0.4);
+            box-shadow: 0 4px 14px rgba(87, 52, 19, 0.12);
+
+            .category-group-header {
+              border-bottom-color: rgba(139, 90, 43, 0.25);
+
+              h3 {
+                font-family: Georgia, 'Times New Roman', serif;
+                color: #3b1c0a;
+              }
+
+              .category-count-badge {
+                color: #5c3d1e;
+                background: rgba(139, 90, 43, 0.14);
+              }
+            }
+
+            .category-articles-list li .article-item-link {
+              font-family: Georgia, 'Times New Roman', serif;
+              color: #3b1c0a;
+
+              &:hover {
+                background: rgba(139, 90, 43, 0.12);
+                color: #8b261d;
+              }
+            }
+          }
+
+          .alphabetical-directory-container .alpha-letter-block {
+            .letter-header {
+              .letter-char {
+                font-family: Georgia, 'Times New Roman', serif;
+                color: #8b261d;
+                background: rgba(139, 90, 43, 0.14);
+                border-color: rgba(139, 90, 43, 0.45);
+              }
+
+              .letter-line {
+                background: rgba(139, 90, 43, 0.25);
+              }
+            }
+
+            .alpha-articles-list li .alpha-article-link {
+              background: rgba(255, 249, 232, 0.75);
+              border-color: rgba(139, 90, 43, 0.35);
+
+              .art-title {
+                font-family: Georgia, 'Times New Roman', serif;
+                color: #2b1d0e;
+              }
+
+              .art-cat {
+                color: #6b4c2a;
+              }
+
+              &:hover {
+                border-color: #8b261d;
+                background: rgba(139, 90, 43, 0.12);
+
+                .art-title {
+                  color: #8b261d;
+                }
+              }
+            }
           }
         }
       }
