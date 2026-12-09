@@ -1,4 +1,4 @@
-import { FC, useEffect, useRef, useState } from 'react';
+import { FC, useEffect, useRef } from 'react';
 
 export interface ScrambleTextProps {
   text: string;
@@ -21,21 +21,24 @@ export const ScrambleText: FC<ScrambleTextProps> = ({
   text,
   triggerKey,
   themePreset = 'tech',
-  durationMs = 460,
+  durationMs = 340,
   className,
 }) => {
-  const [displayText, setDisplayText] = useState<string>(text);
+  const spanRef = useRef<HTMLSpanElement | null>(null);
   const prevTextRef = useRef<string>(text);
   const prevTriggerRef = useRef<string | undefined>(triggerKey);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
+    const el = spanRef.current;
+    if (!el) return;
+
     const triggerChanged =
       triggerKey !== undefined && triggerKey !== prevTriggerRef.current;
     const textChanged = text !== prevTextRef.current;
 
     if (!triggerChanged && !textChanged) {
-      setDisplayText(text);
+      el.textContent = text;
       return;
     }
 
@@ -47,7 +50,7 @@ export const ScrambleText: FC<ScrambleTextProps> = ({
       typeof window === 'undefined' ||
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     ) {
-      setDisplayText(text);
+      el.textContent = text;
       return;
     }
 
@@ -56,38 +59,48 @@ export const ScrambleText: FC<ScrambleTextProps> = ({
     }
 
     const glyphPool = GLYPHS[themePreset] || GLYPHS.tech;
+    const poolLen = glyphPool.length;
     const startTime = performance.now();
-    const maxLen = Math.max(fromText.length, text.length);
+    let lastFrameTime = 0;
 
     const step = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(1, elapsed / durationMs);
 
       if (progress >= 1) {
-        setDisplayText(text);
+        if (spanRef.current) {
+          spanRef.current.textContent = text;
+        }
         rafRef.current = null;
         return;
       }
 
-      const targetLen = Math.round(
-        fromText.length + (text.length - fromText.length) * progress,
-      );
-      const revealedCount = Math.floor(progress * text.length);
+      // Throttle DOM text updates to ~35fps to avoid layout thrashing during CSS morph
+      if (now - lastFrameTime >= 28) {
+        lastFrameTime = now;
+        const targetLen = Math.round(
+          fromText.length + (text.length - fromText.length) * progress,
+        );
+        const revealedCount = Math.floor(progress * text.length);
+        const outLen = Math.max(targetLen, revealedCount);
 
-      let next = '';
-      for (let i = 0; i < Math.max(targetLen, revealedCount); i++) {
-        const targetChar = text[i];
-        if (i < revealedCount && targetChar !== undefined) {
-          next += targetChar;
-        } else if (targetChar === ' ' || (i >= text.length && fromText[i] === ' ')) {
-          next += ' ';
-        } else if (i < maxLen) {
-          const glyphIdx = Math.floor(Math.random() * glyphPool.length);
-          next += glyphPool[glyphIdx];
+        let next = '';
+        for (let i = 0; i < outLen; i++) {
+          const targetChar = text[i];
+          if (i < revealedCount && targetChar !== undefined) {
+            next += targetChar;
+          } else if (targetChar === ' ') {
+            next += ' ';
+          } else {
+            next += glyphPool[(Math.random() * poolLen) | 0];
+          }
+        }
+
+        if (spanRef.current) {
+          spanRef.current.textContent = next;
         }
       }
 
-      setDisplayText(next);
       rafRef.current = requestAnimationFrame(step);
     };
 
@@ -101,5 +114,9 @@ export const ScrambleText: FC<ScrambleTextProps> = ({
     };
   }, [text, triggerKey, themePreset, durationMs]);
 
-  return <span className={className}>{displayText}</span>;
+  return (
+    <span ref={spanRef} className={className}>
+      {text}
+    </span>
+  );
 };

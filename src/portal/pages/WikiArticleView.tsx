@@ -87,7 +87,7 @@ export const WikiArticleView: FC = () => {
     if (prevCampaignIdRef.current !== campaignID) {
       prevCampaignIdRef.current = campaignID;
       setIsWikiTransitioning(true);
-      const timer = window.setTimeout(() => setIsWikiTransitioning(false), 480);
+      const timer = window.setTimeout(() => setIsWikiTransitioning(false), 340);
       return () => window.clearTimeout(timer);
     }
     return undefined;
