@@ -5,6 +5,7 @@ import './WikiAudioNarrator.scss';
 export interface WikiAudioNarratorProps {
   content: string;
   articleTitle: string;
+  themePreset?: 'tech' | 'medieval' | 'prehistoric';
   onActiveIndexChange?: (index: number | null) => void;
 }
 
@@ -191,6 +192,7 @@ export function extractNarrativeSegments(content: string, articleTitle: string):
 export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
   content,
   articleTitle,
+  themePreset = 'tech',
   onActiveIndexChange,
 }) => {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -402,19 +404,52 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
     return null;
   }
 
+  const isMedieval = themePreset === 'medieval';
+  const isPrehistoric = themePreset === 'prehistoric';
+  const brandTitle = isMedieval
+    ? 'CRÓNICA HABLADA // VOZ DEL BARDO'
+    : isPrehistoric
+      ? 'RELATO ORAL // HOGUERA ANCESTRAL'
+      : 'VOCALOID TTS // MIKU ENGINE';
+  const badgeCode = isMedieval ? 'CR' : isPrehistoric ? 'PR' : '01';
+  const badgeIcon = isMedieval
+    ? 'fa-feather-pointed'
+    : isPrehistoric
+      ? 'fa-fire'
+      : 'fa-headphones';
+  const badgeTooltip = isMedieval
+    ? 'Cronista Real · Lectura en Voz Alta'
+    : isPrehistoric
+      ? 'Narrador Ancestral · Relato Oral'
+      : 'Hatsune Miku Vocaloid TTS Reader';
+  const idleText = isMedieval
+    ? 'Modo Pergamino: Escuchar narración continua de la crónica'
+    : isPrehistoric
+      ? 'Modo Relato: Escuchar narración continua de la hoguera'
+      : 'Modo Audiolibro: Escuchar narración continua del lore';
+  const pitchLabel = isMedieval
+    ? 'Cadencia / Tono de Voz:'
+    : isPrehistoric
+      ? 'Tono del Narrador:'
+      : 'Tono Vocaloid (Pitch Agudo):';
+  const voiceLabel = isMedieval
+    ? 'Voz del Cronista:'
+    : isPrehistoric
+      ? 'Voz del Narrador:'
+      : 'Voz Sintética Fija:';
+
   return (
     <div className={`wiki-audio-narrator-bar ${isPlaying ? 'is-playing' : ''}`}>
       <div className="narrator-left">
-        {/* Miku Hologram Avatar */}
-        <div className="miku-avatar-badge" title="Hatsune Miku Vocaloid TTS Reader">
+        <div className="miku-avatar-badge" title={badgeTooltip}>
           <div className="miku-halo-ring" />
-          <span className="miku-code">01</span>
-          <i className="fas fa-headphones miku-icon" />
+          <span className="miku-code">{badgeCode}</span>
+          <i className={`fas ${badgeIcon} miku-icon`} />
         </div>
 
         <div className="narrator-info">
           <div className="narrator-brand">
-            <span className="brand-tag">VOCALOID TTS // MIKU ENGINE</span>
+            <span className="brand-tag">{brandTitle}</span>
             {isPlaying && (
               <span className="audio-equalizer-bars">
                 <span className="eq-bar bar-1" />
@@ -433,9 +468,7 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
                 </strong>
               </span>
             ) : (
-              <span className="idle-label">
-                Modo Audiolibro: Escuchar narración continua del lore
-              </span>
+              <span className="idle-label">{idleText}</span>
             )}
           </div>
         </div>
@@ -458,10 +491,12 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
             type="button"
             className="btn-narrator-main is-play"
             onClick={handlePlay}
-            title="Escuchar artículo con voz de Miku"
+            title={isMedieval ? 'Escuchar crónica en voz alta' : 'Escuchar artículo'}
           >
             <i className="fas fa-play" />
-            <span className="btn-text">{isPaused ? 'Reanudar' : 'Escuchar Lore'}</span>
+            <span className="btn-text">
+              {isPaused ? 'Reanudar' : isMedieval ? 'Escuchar Crónica' : 'Escuchar Lore'}
+            </span>
           </button>
         )}
 
@@ -470,7 +505,7 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
             type="button"
             className="btn-narrator-stop"
             onClick={handleStop}
-            title="Detener audiolibro"
+            title="Detener narración"
           >
             <i className="fas fa-stop" />
           </button>
@@ -490,7 +525,7 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
             }
             setShowScriptEditor(!showScriptEditor);
           }}
-          title="Editar guion de lectura TTS"
+          title="Editar guion de lectura"
         >
           <i className="fas fa-scroll" />
         </button>
@@ -502,7 +537,7 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
             setShowSettings(!showSettings);
             setShowScriptEditor(false);
           }}
-          title="Ajustes de voz Miku (Tono / Velocidad)"
+          title="Ajustes de voz (Tono / Velocidad)"
         >
           <i className="fas fa-sliders" />
         </button>
@@ -513,7 +548,7 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
         <div className="narrator-settings-popover">
           <div className="settings-row">
             <label>
-              <span>Tono Vocaloid (Pitch Agudo):</span>
+              <span>{pitchLabel}</span>
               <strong>{pitch.toFixed(2)}x</strong>
             </label>
             <input
@@ -543,7 +578,7 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
 
           <div className="settings-row">
             <label>
-              <span>Voz Sintética Fija:</span>
+              <span>{voiceLabel}</span>
               <i className="fas fa-lock" title="Voz bloqueada" />
             </label>
             <div className="fixed-voice-badge">

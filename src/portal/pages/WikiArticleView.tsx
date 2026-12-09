@@ -297,19 +297,42 @@ export const WikiArticleView: FC = () => {
             categories={categories}
             articles={articles}
             campaignID={campaignID}
+            themePreset={themeConfig.preset}
             onNewArticle={isDebug ? () => setIsNewArticleOpen(true) : undefined}
           />
         ) : currentArticle ? (
           <>
             <header className="article-header">
               <div className="article-badge">
-                <i className="fas fa-microchip" />
-                <span>Expediente de Lore // Base de Datos Central</span>
+                <i
+                  className={`fas ${
+                    themeConfig.preset === 'medieval'
+                      ? 'fa-scroll'
+                      : themeConfig.preset === 'prehistoric'
+                        ? 'fa-mountain'
+                        : 'fa-microchip'
+                  }`}
+                />
+                <span>
+                  {themeConfig.preset === 'medieval'
+                    ? 'Crónica del Archivo // Pergamino Real'
+                    : themeConfig.preset === 'prehistoric'
+                      ? 'Relato Grabado // Crónica Ancestral'
+                      : 'Expediente de Lore // Base de Datos Central'}
+                </span>
               </div>
               <h1 className="article-title">{currentArticle.ArticleTitle}</h1>
               <div className="article-meta-bar">
                 <span>
-                  <i className="fas fa-barcode" />
+                  <i
+                    className={`fas ${
+                      themeConfig.preset === 'medieval'
+                        ? 'fa-feather-pointed'
+                        : themeConfig.preset === 'prehistoric'
+                          ? 'fa-bone'
+                          : 'fa-barcode'
+                    }`}
+                  />
                   {currentArticle.ArticleID}
                 </span>
                 <span>
@@ -318,7 +341,7 @@ export const WikiArticleView: FC = () => {
                 </span>
                 <span>
                   <i className="fas fa-folder-open" />
-                  {currentArticle.ArticleCategories.join(', ') || 'General'}
+                  {(currentArticle.ArticleCategories || []).join(', ') || 'General'}
                 </span>
                 {isDebug && (
                   <div className="meta-actions-cluster">
@@ -326,18 +349,18 @@ export const WikiArticleView: FC = () => {
                       type="button"
                       className="btn-edit-article"
                       onClick={() => setIsEditorOpen(true)}
-                      title="Diseñar o editar este expediente (?debug=1)"
+                      title="Diseñar o editar este artículo (?debug=1)"
                     >
-                      <i className="fas fa-edit me-1 text-info" />
+                      <i className="fas fa-edit me-1" />
                       <span>Editar / Diseñar</span>
                     </button>
                     <button
                       type="button"
                       className="btn-new-article-meta"
                       onClick={() => setIsNewArticleOpen(true)}
-                      title="Crear un nuevo expediente para esta campaña (?debug=1)"
+                      title="Crear un nuevo artículo para esta campaña (?debug=1)"
                     >
-                      <i className="fas fa-plus me-1 text-success" />
+                      <i className="fas fa-plus me-1" />
                       <span>+ Nuevo</span>
                     </button>
                     {articles.length > 1 && (
@@ -347,7 +370,7 @@ export const WikiArticleView: FC = () => {
                         onClick={() => {
                           if (
                             window.confirm(
-                              `¿Está seguro de que desea eliminar el expediente '${currentArticle.ArticleTitle}'?`,
+                              `¿Está seguro de que desea eliminar '${currentArticle.ArticleTitle}'?`,
                             )
                           ) {
                             WikiDataAccess.DeleteArticle(campaignID, currentArticle.ArticleSlug);
@@ -355,7 +378,7 @@ export const WikiArticleView: FC = () => {
                             navigate(`/wiki/${campaignID}`);
                           }
                         }}
-                        title="Eliminar este expediente de la Wiki (?debug=1)"
+                        title="Eliminar este artículo de la Wiki (?debug=1)"
                       >
                         <i className="fas fa-trash-alt text-danger" />
                       </button>
@@ -365,10 +388,11 @@ export const WikiArticleView: FC = () => {
               </div>
             </header>
 
-            {/* Vocaloid Miku TTS Audio Narrator (Book Mode) */}
+            {/* Theme-aware TTS Audio Narrator */}
             <WikiAudioNarrator
               content={effectiveContent}
               articleTitle={currentArticle.ArticleTitle}
+              themePreset={themeConfig.preset}
             />
 
             <div className="article-body-layout">
@@ -428,8 +452,12 @@ export const WikiArticleView: FC = () => {
               {relatedArticles.length > 0 && (
                 <div className="related-articles-section">
                   <h4 className="related-heading">
-                    <i className="fas fa-link me-2 text-info" />
-                    Expedientes Relacionados
+                    <i className="fas fa-link me-2" />
+                    {themeConfig.preset === 'medieval'
+                      ? 'Crónicas Relacionadas'
+                      : themeConfig.preset === 'prehistoric'
+                        ? 'Relatos Relacionados'
+                        : 'Expedientes Relacionados'}
                   </h4>
                   <div className="related-cards-grid">
                     {relatedArticles.map((rel) => (
@@ -440,7 +468,7 @@ export const WikiArticleView: FC = () => {
                       >
                         <span className="rel-title">{rel.ArticleTitle}</span>
                         <span className="rel-cat">
-                          {rel.ArticleCategories[0]?.replace(/^Categor[ií]a:\s*/i, '') || 'General'}
+                          {(rel.ArticleCategories || [])[0]?.replace(/^Categor[ií]a:\s*/i, '') || 'General'}
                         </span>
                       </Link>
                     ))}
@@ -469,8 +497,14 @@ export const WikiArticleView: FC = () => {
           </>
         ) : (
           <div className="article-not-found">
-            <i className="fas fa-folder-minus" />
-            <h3>Expediente No Encontrado</h3>
+            <i className="fas fa-scroll" />
+            <h3>
+              {themeConfig.preset === 'medieval'
+                ? 'Pergamino No Encontrado'
+                : themeConfig.preset === 'prehistoric'
+                  ? 'Relato No Encontrado'
+                  : 'Expediente No Encontrado'}
+            </h3>
             <p>{errorMessage || 'El artículo solicitado no existe o fue desclasificado.'}</p>
             <div className="d-flex gap-2 justify-content-center mt-3">
               <Link to={`/wiki/${campaignID}`} className="btn btn-outline-info font-monospace">

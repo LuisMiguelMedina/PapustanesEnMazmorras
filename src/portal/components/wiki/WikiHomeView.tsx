@@ -10,6 +10,7 @@ export interface WikiHomeViewProps {
   categories: WikiCategoryBase[];
   articles: WikiArticleBase[];
   campaignID: string;
+  themePreset?: 'tech' | 'medieval' | 'prehistoric';
   onNewArticle?: () => void;
 }
 
@@ -20,8 +21,12 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
   categories,
   articles,
   campaignID,
+  themePreset = 'tech',
   onNewArticle,
 }) => {
+  const isMedieval = themePreset === 'medieval';
+  const isPrehistoric = themePreset === 'prehistoric';
+  const itemPlural = isMedieval ? 'Pergaminos' : isPrehistoric ? 'Relatos' : 'Expedientes';
   const [searchKeyword, setSearchKeyword] = useState<string>('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [directoryMode, setDirectoryMode] = useState<DirectoryViewMode>('CATEGORIES');
@@ -102,7 +107,7 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
           <div className="stat-chip">
             <i className="fas fa-book-bookmark text-info" />
             <span>
-              <strong>{articles.filter((a) => !a.ArticleIsRedirect).length}</strong> Expedientes
+              <strong>{articles.filter((a) => !a.ArticleIsRedirect).length}</strong> {itemPlural}
             </span>
           </div>
           <div className="stat-chip">
@@ -312,7 +317,11 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
                 <div className="spotlight-content">
                   <div className="spotlight-tag">
                     <i className="fas fa-star text-warning me-1" />
-                    Expediente Principal Recomendado
+                    {isMedieval
+                      ? 'Crónica Principal Recomendada'
+                      : isPrehistoric
+                        ? 'Relato Principal Grabado'
+                        : 'Expediente Principal Recomendado'}
                   </div>
                   <h2 className="spotlight-title">{featuredArticle.ArticleTitle}</h2>
                   <p className="spotlight-excerpt">
@@ -324,7 +333,11 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
                       className="btn-spotlight-read"
                     >
                       <i className="fas fa-book-open me-2" />
-                      Explorar Expediente Completo
+                      {isMedieval
+                        ? 'Leer Crónica Completa'
+                        : isPrehistoric
+                          ? 'Leer Relato Completo'
+                          : 'Explorar Expediente Completo'}
                     </Link>
                   </div>
                 </div>
