@@ -1400,23 +1400,12 @@
      TEMÁTICA PREHISTÓRICA (BASALTO, HUESO & BRASAS)
      ======================== */
   &[data-wiki-theme='prehistoric'] {
-    background:
-      radial-gradient(circle at 25% 10%, rgba(234, 88, 12, 0.14) 0%, transparent 45%),
-      radial-gradient(circle at 80% 85%, rgba(180, 83, 9, 0.1) 0%, transparent 40%),
-      linear-gradient(180deg, #14110f 0%, #0c0a09 100%);
+    background: linear-gradient(180deg, #14110f 0%, #0c0a09 100%);
 
     .wiki-sidebar {
-      background:
-        repeating-linear-gradient(
-          0deg,
-          rgba(255, 224, 178, 0.015) 0px,
-          rgba(255, 224, 178, 0.015) 2px,
-          transparent 2px,
-          transparent 16px
-        ),
-        linear-gradient(180deg, #1a1613 0%, #0f0c0a 100%);
+      background: linear-gradient(180deg, #1a1613 0%, #0f0c0a 100%);
       border-right: 3px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
-      box-shadow: inset -14px 0 28px rgba(0, 0, 0, 0.7);
+      box-shadow: none;
 
       .sidebar-title-home-link {
         font-family: 'Space Grotesk', sans-serif;
@@ -1501,14 +1490,12 @@
 
     /* Dark Carved Basalt & Torchlight Cavern Canvas */
     .wiki-main-viewport {
-      background:
-        radial-gradient(ellipse at 20% 0%, rgba(234, 88, 12, 0.12), transparent 50%),
-        linear-gradient(180deg, #1d1814 0%, #14100d 55%, #0f0c0a 100%);
+      background: linear-gradient(180deg, #1d1814 0%, #120f0c 100%);
       color: #ebe0cc;
       border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
       border-radius: 4px;
       margin: 1rem auto;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
 
       .wiki-debug-banner {
         background: rgba(180, 83, 9, 0.2);
@@ -1647,7 +1634,7 @@
 
             .miku-icon {
               color: #fbbf24;
-              filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.65));
+              filter: none;
             }
           }
 
