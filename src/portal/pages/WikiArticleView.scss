@@ -31,9 +31,13 @@
     }
   }
 
-  &.is-wiki-transitioning .wiki-main-viewport > * {
-    will-change: opacity, transform;
-    animation: wiki-morph-settle 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  &.is-wiki-transitioning .wiki-main-viewport {
+    .wiki-breadcrumbs,
+    .article-header,
+    .wiki-home-hero,
+    .wiki-audio-narrator-bar {
+      animation: wiki-morph-settle 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
   }
 
   .wiki-main-viewport {
