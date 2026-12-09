@@ -164,7 +164,9 @@ export function searchWikiArticles(
 
   if (categoryFilter) {
     const cf = categoryFilter.toLowerCase();
-    list = list.filter((a) => a.ArticleCategories.some((c) => c.toLowerCase().includes(cf)));
+    list = list.filter((a) =>
+      (a.ArticleCategories || []).some((c) => c.toLowerCase().includes(cf)),
+    );
   }
 
   const query = rawQuery.trim().toLowerCase();
@@ -172,28 +174,31 @@ export function searchWikiArticles(
     return list.map((article) => ({
       article,
       matchType: 'TITLE',
-      snippet: generateExcerpt(article.ArticleContent, 160),
+      snippet: generateExcerpt(article.ArticleContent || '', 160),
     }));
   }
 
   const matches: WikiSearchResultMatch[] = [];
 
   for (const article of list) {
-    const titleLower = article.ArticleTitle.toLowerCase();
-    const aliasMatch = article.ArticleAliases.some((al) => al.toLowerCase().includes(query));
+    const contentText = article.ArticleContent || '';
+    const titleLower = (article.ArticleTitle || '').toLowerCase();
+    const aliasMatch = (article.ArticleAliases || []).some((al) =>
+      al.toLowerCase().includes(query),
+    );
 
     // 1. Title or Alias match
     if (titleLower.includes(query) || aliasMatch) {
       matches.push({
         article,
         matchType: 'TITLE',
-        snippet: generateExcerpt(article.ArticleContent, 160),
+        snippet: generateExcerpt(contentText, 160),
       });
       continue;
     }
 
     // 2. Subtitle / Section Heading match
-    const headings = extractHeadings(article.ArticleContent);
+    const headings = extractHeadings(contentText);
     const matchedHeading = headings.find((h) => h.text.toLowerCase().includes(query));
     if (matchedHeading) {
       matches.push({
@@ -201,29 +206,31 @@ export function searchWikiArticles(
         matchType: 'SUBTITLE',
         matchedSubtitle: matchedHeading.text,
         matchedSubtitleSlug: matchedHeading.slug,
-        snippet: findSnippetContext(article.ArticleContent, query, 140),
+        snippet: findSnippetContext(contentText, query, 140),
       });
       continue;
     }
 
     // 3. Category / Tag match
-    const matchedCategory = article.ArticleCategories.find((cat) => cat.toLowerCase().includes(query));
+    const matchedCategory = (article.ArticleCategories || []).find((cat) =>
+      cat.toLowerCase().includes(query),
+    );
     if (matchedCategory) {
       matches.push({
         article,
         matchType: 'TAG',
         matchedTag: matchedCategory,
-        snippet: generateExcerpt(article.ArticleContent, 160),
+        snippet: generateExcerpt(contentText, 160),
       });
       continue;
     }
 
     // 4. Content match
-    if (article.ArticleContent.toLowerCase().includes(query)) {
+    if (contentText.toLowerCase().includes(query)) {
       matches.push({
         article,
         matchType: 'CONTENT',
-        snippet: findSnippetContext(article.ArticleContent, query, 150),
+        snippet: findSnippetContext(contentText, query, 150),
       });
     }
   }

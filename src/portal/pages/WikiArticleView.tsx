@@ -115,13 +115,20 @@ export const WikiArticleView: FC = () => {
   // Related articles
   const relatedArticles = useMemo(() => {
     if (!currentArticle) return [];
+    const relatedSlugs = Array.isArray(currentArticle.ArticleRelatedSlugs)
+      ? currentArticle.ArticleRelatedSlugs
+      : [];
+    const currentCats = Array.isArray(currentArticle.ArticleCategories)
+      ? currentArticle.ArticleCategories
+      : [];
     return articles
       .filter(
         (a) =>
           !a.ArticleIsRedirect &&
           a.ArticleSlug !== currentArticle.ArticleSlug &&
-          (currentArticle.ArticleRelatedSlugs.includes(a.ArticleSlug) ||
-            a.ArticleCategories.some((c) => currentArticle.ArticleCategories.includes(c))),
+          (relatedSlugs.includes(a.ArticleSlug) ||
+            (Array.isArray(a.ArticleCategories) &&
+              a.ArticleCategories.some((c) => currentCats.includes(c)))),
       )
       .slice(0, 3);
   }, [articles, currentArticle]);
