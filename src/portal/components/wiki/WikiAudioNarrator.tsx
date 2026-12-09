@@ -197,10 +197,9 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
 }) => {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [pitch, setPitch] = useState<number>(1.4); // Miku vocaloid high-pitch
-  const [rate, setRate] = useState<number>(1.04); // Energetic anime cadence
+  const pitch = 1.4; // Miku vocaloid high-pitch (fijo)
+  const rate = 1.04; // Energetic anime cadence (fijo)
   const [fixedVoice, setFixedVoice] = useState<SpeechSynthesisVoice | null>(null);
-  const [showSettings, setShowSettings] = useState<boolean>(false);
   const [showScriptEditor, setShowScriptEditor] = useState<boolean>(false);
   const [customScript, setCustomScript] = useState<string | null>(null);
   const [scriptDraft, setScriptDraft] = useState<string>('');
@@ -427,16 +426,6 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
     : isPrehistoric
       ? 'Modo Relato: Escuchar narración continua de la hoguera'
       : 'Modo Audiolibro: Escuchar narración continua del lore';
-  const pitchLabel = isMedieval
-    ? 'Cadencia / Tono de Voz:'
-    : isPrehistoric
-      ? 'Tono del Narrador:'
-      : 'Tono Vocaloid (Pitch Agudo):';
-  const voiceLabel = isMedieval
-    ? 'Voz del Cronista:'
-    : isPrehistoric
-      ? 'Voz del Narrador:'
-      : 'Voz Sintética Fija:';
 
   return (
     <div className={`wiki-audio-narrator-bar ${isPlaying ? 'is-playing' : ''}`}>
@@ -521,7 +510,6 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
                   ? customScript
                   : defaultSegments.map((s) => s.speechText).join('\n\n'),
               );
-              setShowSettings(false);
             }
             setShowScriptEditor(!showScriptEditor);
           }}
@@ -529,64 +517,7 @@ export const WikiAudioNarrator: FC<WikiAudioNarratorProps> = ({
         >
           <i className="fas fa-scroll" />
         </button>
-
-        <button
-          type="button"
-          className={`btn-narrator-settings ${showSettings ? 'active' : ''}`}
-          onClick={() => {
-            setShowSettings(!showSettings);
-            setShowScriptEditor(false);
-          }}
-          title="Ajustes de voz (Tono / Velocidad)"
-        >
-          <i className="fas fa-sliders" />
-        </button>
       </div>
-
-      {/* Voice Configuration Dropdown */}
-      {showSettings && (
-        <div className="narrator-settings-popover">
-          <div className="settings-row">
-            <label>
-              <span>{pitchLabel}</span>
-              <strong>{pitch.toFixed(2)}x</strong>
-            </label>
-            <input
-              type="range"
-              min="1.0"
-              max="1.8"
-              step="0.05"
-              value={pitch}
-              onChange={(e) => setPitch(parseFloat(e.target.value))}
-            />
-          </div>
-
-          <div className="settings-row">
-            <label>
-              <span>Velocidad de Lectura:</span>
-              <strong>{rate.toFixed(2)}x</strong>
-            </label>
-            <input
-              type="range"
-              min="0.8"
-              max="1.4"
-              step="0.05"
-              value={rate}
-              onChange={(e) => setRate(parseFloat(e.target.value))}
-            />
-          </div>
-
-          <div className="settings-row">
-            <label>
-              <span>{voiceLabel}</span>
-              <i className="fas fa-lock" title="Voz bloqueada" />
-            </label>
-            <div className="fixed-voice-badge">
-              {fixedVoice ? `${fixedVoice.name} (${fixedVoice.lang})` : 'Microsoft Sabina - Spanish (Mexico)'}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Inline TTS Script (Guion) Editor */}
       {showScriptEditor && (
