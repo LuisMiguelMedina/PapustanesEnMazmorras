@@ -17,8 +17,7 @@
   justify-content: space-between;
   gap: 1rem;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(57, 197, 187, 0.12);
-  backdrop-filter: blur(10px);
-  transition: all 0.25s ease;
+  transition: border-color 0.25s ease;
 
   &.is-playing {
     border-color: rgba(57, 197, 187, 0.7);
