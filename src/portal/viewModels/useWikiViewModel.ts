@@ -12,6 +12,7 @@ import { WikiArticleBase, WikiCategoryBase } from '../models/Wiki/WikiModels';
 
 export interface WikiViewModelResult {
   campaign: CampaignBase | null;
+  campaigns: CampaignBase[];
   categories: WikiCategoryBase[];
   articles: WikiArticleBase[];
   currentArticle: WikiArticleBase | null;
@@ -31,6 +32,9 @@ export function useWikiViewModel(
   activeSlug?: string | null,
 ): WikiViewModelResult {
   const [campaign, setCampaign] = useState<CampaignBase | null>(null);
+  const [campaigns, setCampaigns] = useState<CampaignBase[]>(() =>
+    CampaignDataAccess.getOrderedCampaigns(),
+  );
   const [categories, setCategories] = useState<WikiCategoryBase[]>([]);
   const [articles, setArticles] = useState<WikiArticleBase[]>([]);
   const [currentArticle, setCurrentArticle] = useState<WikiArticleBase | null>(null);
@@ -50,6 +54,9 @@ export function useWikiViewModel(
 
   // Load campaign and categories once per campaignID
   useEffect(() => {
+    setCampaigns(CampaignDataAccess.getOrderedCampaigns());
+    setSelectedCategory(null);
+    setSearchQuery('');
     const campRes = CampaignDataAccess.Find({ CampaignID: campaignID });
     if (campRes.CodeNumber === 302 && campRes.Result) {
       setCampaign(campRes.Result);
@@ -143,6 +150,7 @@ export function useWikiViewModel(
 
   return {
     campaign,
+    campaigns,
     categories,
     articles,
     currentArticle,

@@ -1,12 +1,14 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { CampaignDataAccess } from '../../dataAccess/CampaignDataAccess';
 import { CampaignBase } from '../../models/Campaigns/CampaignModels';
 import { WikiArticleBase, WikiCategoryBase } from '../../models/Wiki/WikiModels';
 import './WikiSidebar.scss';
 
 export interface WikiSidebarProps {
   campaign: CampaignBase | null;
+  campaigns?: CampaignBase[];
   categories: WikiCategoryBase[];
   articles: WikiArticleBase[];
   activeSlug?: string | null;
@@ -34,6 +36,7 @@ type ContextMenuState =
 
 export const WikiSidebar: FC<WikiSidebarProps> = ({
   campaign,
+  campaigns,
   articles,
   activeSlug,
   searchQuery,
@@ -196,18 +199,65 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
     setDragOverFolder(null);
   };
 
+  const navigate = useNavigate();
+  const orderedCampaigns = useMemo(
+    () => (campaigns && campaigns.length > 0 ? campaigns : CampaignDataAccess.getOrderedCampaigns()),
+    [campaigns],
+  );
+  const { prevCampaign, nextCampaign } = useMemo(() => {
+    if (orderedCampaigns.length <= 1) {
+      return { prevCampaign: null, nextCampaign: null };
+    }
+    const idx = orderedCampaigns.findIndex(
+      (c) => c.CampaignID.toLowerCase() === (campaign?.CampaignID || '').toLowerCase(),
+    );
+    const currentIdx = idx >= 0 ? idx : 0;
+    const prevIdx = (currentIdx - 1 + orderedCampaigns.length) % orderedCampaigns.length;
+    const nextIdx = (currentIdx + 1) % orderedCampaigns.length;
+    return {
+      prevCampaign: orderedCampaigns[prevIdx],
+      nextCampaign: orderedCampaigns[nextIdx],
+    };
+  }, [orderedCampaigns, campaign?.CampaignID]);
+
   const debugSuffix = isDebug ? '?debug=1' : '';
 
   return (
     <aside className="wiki-sidebar" aria-label="Navegación de la Wiki">
       <div className="sidebar-header">
-        <Link
-          to={`/wiki/${campaign?.CampaignID || 'bttf'}${debugSuffix}`}
-          className={`sidebar-title-home-link ${!activeSlug || activeSlug === 'home' ? 'active' : ''}`}
-          title="Ir al inicio de la Wiki"
-        >
-          {campaign?.CampaignTitle || 'Multiverse Lore'}
-        </Link>
+        <div className="sidebar-campaign-switcher">
+          {prevCampaign && (
+            <button
+              type="button"
+              className="campaign-nav-arrow"
+              onClick={() => navigate(`/wiki/${prevCampaign.CampaignID}${debugSuffix}`)}
+              title={`Wiki anterior: ${prevCampaign.CampaignTitle}`}
+              aria-label={`Wiki anterior: ${prevCampaign.CampaignTitle}`}
+            >
+              <i className="fas fa-chevron-left" aria-hidden />
+            </button>
+          )}
+
+          <Link
+            to={`/wiki/${campaign?.CampaignID || 'bttf'}${debugSuffix}`}
+            className={`sidebar-title-home-link ${!activeSlug || activeSlug === 'home' ? 'active' : ''}`}
+            title="Ir al inicio de la Wiki"
+          >
+            {campaign?.CampaignTitle || 'Multiverse Lore'}
+          </Link>
+
+          {nextCampaign && (
+            <button
+              type="button"
+              className="campaign-nav-arrow"
+              onClick={() => navigate(`/wiki/${nextCampaign.CampaignID}${debugSuffix}`)}
+              title={`Siguiente wiki: ${nextCampaign.CampaignTitle}`}
+              aria-label={`Siguiente wiki: ${nextCampaign.CampaignTitle}`}
+            >
+              <i className="fas fa-chevron-right" aria-hidden />
+            </button>
+          )}
+        </div>
 
         {onNewArticle && (
           <button

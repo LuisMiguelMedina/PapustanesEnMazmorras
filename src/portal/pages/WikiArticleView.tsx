@@ -23,6 +23,7 @@ export const WikiArticleView: FC = () => {
 
   const {
     campaign,
+    campaigns,
     categories,
     articles,
     currentArticle,
@@ -100,6 +101,7 @@ export const WikiArticleView: FC = () => {
     <div className="wiki-view-container">
       <WikiSidebar
         campaign={campaign}
+        campaigns={campaigns}
         categories={categories}
         articles={articles}
         activeSlug={currentArticle?.ArticleSlug || (isHomeView ? 'home' : articleSlug)}

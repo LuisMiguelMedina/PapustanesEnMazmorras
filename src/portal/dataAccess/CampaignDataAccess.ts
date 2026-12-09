@@ -48,6 +48,34 @@ export class CampaignDataAccess {
   }
 
   /**
+   * Returns all campaigns sorted in the exact display order used by the home carousel:
+   * ACTIVE -> UPCOMING -> DEVELOPMENT -> ARCHIVED, then alphabetically by title.
+   */
+  public static getOrderedCampaigns(): CampaignBase[] {
+    const priority = (status?: string | null): number => {
+      switch (status) {
+        case 'ACTIVE':
+          return 1;
+        case 'UPCOMING':
+          return 2;
+        case 'DEVELOPMENT':
+          return 3;
+        case 'ARCHIVED':
+          return 4;
+        default:
+          return 5;
+      }
+    };
+
+    return [...this.getAllCampaigns()].sort((a, b) => {
+      const pA = priority(a.CampaignStatus);
+      const pB = priority(b.CampaignStatus);
+      if (pA !== pB) return pA - pB;
+      return a.CampaignTitle.localeCompare(b.CampaignTitle);
+    });
+  }
+
+  /**
    * Lists campaigns matching optional filter criteria.
    */
   public static List(filter?: CampaignFilter | null): ResponseObject<CampaignBase[]> {
