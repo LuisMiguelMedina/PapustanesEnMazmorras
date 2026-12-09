@@ -1171,9 +1171,27 @@
           }
 
           .spotlight-infobox-preview {
-            background: rgba(244, 230, 195, 0.82);
-            border-color: rgba(var(--wiki-accent-rgb, 201, 138, 44), 0.5);
+            background: rgba(244, 230, 195, 0.88);
+            border: 1px solid rgba(var(--wiki-accent-rgb, 201, 138, 44), 0.55);
             color: #2b1d0e;
+
+            .infobox-preview-header {
+              color: var(--wiki-btn, #8b261d);
+              border-bottom-color: rgba(139, 90, 43, 0.3);
+              font-family: Georgia, 'Times New Roman', serif;
+            }
+
+            .infobox-preview-list li {
+              .prop-key {
+                color: #5c3d1e;
+                font-family: Georgia, 'Times New Roman', serif;
+              }
+
+              .prop-val {
+                color: #2b1d0e;
+                font-weight: 700;
+              }
+            }
           }
         }
 
@@ -1960,8 +1978,23 @@
           }
 
           .spotlight-infobox-preview {
-            background: rgba(20, 16, 12, 0.85);
-            border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.4);
+            background: rgba(20, 16, 12, 0.88);
+            border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+
+            .infobox-preview-header {
+              color: var(--wiki-accent, #e08e36);
+              border-bottom-color: rgba(168, 128, 84, 0.25);
+            }
+
+            .infobox-preview-list li {
+              .prop-key {
+                color: #ccb48c;
+              }
+
+              .prop-val {
+                color: #fef3c7;
+              }
+            }
           }
         }
 
