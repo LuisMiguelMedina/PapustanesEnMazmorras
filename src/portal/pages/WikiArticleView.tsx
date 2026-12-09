@@ -361,7 +361,7 @@ export const WikiArticleView: FC = () => {
                       title="Crear un nuevo artículo para esta campaña (?debug=1)"
                     >
                       <i className="fas fa-plus me-1" />
-                      <span>+ Nuevo</span>
+                      <span>Nuevo</span>
                     </button>
                     {articles.length > 1 && (
                       <button
