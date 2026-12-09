@@ -1411,63 +1411,74 @@
   }
 
   /* ========================
-     TEMÁTICA PREHISTÓRICA (PIEDRA TALLADA, HUESO & OCRE)
+     TEMÁTICA PREHISTÓRICA (BASALTO, HUESO & BRASAS)
      ======================== */
   &[data-wiki-theme='prehistoric'] {
     background:
-      radial-gradient(circle at 50% 0%, rgba(74, 48, 28, 0.92) 0%, #17110c 68%, #0d0906 100%);
+      radial-gradient(circle at 25% 10%, rgba(234, 88, 12, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 80% 85%, rgba(180, 83, 9, 0.1) 0%, transparent 40%),
+      linear-gradient(180deg, #14110f 0%, #0c0a09 100%);
 
     .wiki-sidebar {
       background:
-        linear-gradient(180deg, rgba(31, 24, 18, 0.98) 0%, rgba(17, 13, 9, 0.99) 100%);
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 224, 178, 0.015) 0px,
+          rgba(255, 224, 178, 0.015) 2px,
+          transparent 2px,
+          transparent 16px
+        ),
+        linear-gradient(180deg, #1a1613 0%, #0f0c0a 100%);
       border-right: 3px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
-      box-shadow: inset -14px 0 28px rgba(0, 0, 0, 0.6);
+      box-shadow: inset -14px 0 28px rgba(0, 0, 0, 0.7);
 
       .sidebar-title-home-link {
-        font-family: var(--font-fantasy-display, Georgia, serif);
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 800;
         border-width: 2px;
-        border-radius: 4px;
-        letter-spacing: 0.05em;
+        border-radius: 3px;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #f7ead1;
-        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+        color: #fef3c7;
+        text-shadow: 0 2px 8px rgba(224, 142, 54, 0.35);
       }
 
       .campaign-switcher-card {
-        background: rgba(42, 32, 23, 0.78);
-        border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.5);
+        background: #1f1a16;
+        border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+        border-radius: 3px;
       }
 
       .sidebar-new-article-btn {
         background: linear-gradient(
           135deg,
           rgba(var(--wiki-btn-rgb, 180, 83, 9), 0.9),
-          rgba(112, 46, 12, 0.95)
+          rgba(124, 45, 18, 0.95)
         );
-        border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.75);
-        color: #fef3c7;
-        font-family: Georgia, 'Times New Roman', serif;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+        border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.75);
+        border-radius: 3px;
+        color: #fff7ed;
+        font-family: 'Space Grotesk', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 
         &:hover {
-          background: linear-gradient(
-            135deg,
-            rgba(var(--wiki-btn-rgb, 180, 83, 9), 1),
-            rgba(146, 64, 14, 1)
-          );
-          border-color: var(--wiki-accent, #e08e36);
+          background: linear-gradient(135deg, #d97706 0%, #9a3412 100%);
+          border-color: #fbbf24;
           color: #ffffff;
         }
       }
 
       .sidebar-search-box .search-input-wrapper input {
-        background: #14100c;
-        border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.42);
+        background: #100d0b;
+        border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.4);
+        border-radius: 3px;
         color: #f5e6cc;
-        font-family: Georgia, 'Times New Roman', serif;
+        font-family: 'Space Grotesk', sans-serif;
 
         &::placeholder {
-          color: #a68d6c;
+          color: #8f7a60;
         }
 
         &:focus {
@@ -1477,16 +1488,17 @@
       }
 
       .nav-section-title {
-        color: #e6c696;
-        font-family: Georgia, 'Times New Roman', serif;
-        letter-spacing: 0.08em;
+        color: #f59e0b;
+        font-family: 'Space Grotesk', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
       }
 
       .folder-row,
       .article-nav-item a {
-        font-family: Georgia, 'Times New Roman', serif;
-        border-radius: 4px;
-        color: #e2d2b7;
+        font-family: 'Space Grotesk', sans-serif;
+        border-radius: 3px;
+        color: #d6c7b2;
 
         &:hover {
           background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.16);
@@ -1494,189 +1506,189 @@
         }
 
         &.active {
-          background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.26);
+          background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.24);
           border-left: 3px solid var(--wiki-accent, #e08e36);
-          color: #fde68a;
+          color: #fbbf24;
         }
       }
     }
 
-    /* Carved Sandstone & Limestone Tablet Canvas */
+    /* Dark Carved Basalt & Torchlight Cavern Canvas */
     .wiki-main-viewport {
       background:
-        radial-gradient(ellipse at top left, rgba(255, 245, 220, 0.55), transparent 52%),
-        radial-gradient(ellipse at bottom right, rgba(138, 96, 52, 0.34), transparent 58%),
+        radial-gradient(ellipse at 20% 0%, rgba(234, 88, 12, 0.12), transparent 50%),
         repeating-linear-gradient(
-          -35deg,
-          rgba(102, 68, 34, 0.025) 0px,
-          rgba(102, 68, 34, 0.025) 2px,
-          transparent 2px,
-          transparent 14px
+          0deg,
+          rgba(255, 224, 178, 0.015) 0px,
+          rgba(255, 224, 178, 0.015) 3px,
+          transparent 3px,
+          transparent 22px
         ),
-        linear-gradient(180deg, #ead8b8 0%, #dec49c 52%, #d1b284 100%);
-      color: #24190f;
-      border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.58);
-      border-radius: 6px;
+        linear-gradient(180deg, #1d1814 0%, #14100d 55%, #0f0c0a 100%);
+      color: #ebe0cc;
+      border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+      border-radius: 4px;
       margin: 1rem auto;
       box-shadow:
-        0 18px 46px rgba(0, 0, 0, 0.6),
-        inset 0 0 0 5px rgba(102, 68, 34, 0.14),
-        inset 0 0 70px rgba(82, 52, 24, 0.28);
+        0 20px 50px rgba(0, 0, 0, 0.75),
+        inset 0 0 0 4px rgba(255, 224, 178, 0.03),
+        inset 0 0 60px rgba(0, 0, 0, 0.65);
 
       .wiki-debug-banner {
-        background: rgba(154, 52, 18, 0.13);
-        border: 1px solid rgba(143, 45, 17, 0.55);
-        color: #4a1d0b;
+        background: rgba(180, 83, 9, 0.2);
+        border: 2px dashed var(--wiki-accent, #e08e36);
+        border-radius: 3px;
+        color: #fde68a;
 
         &__exit {
-          border-color: rgba(124, 45, 18, 0.55);
-          color: #6b240c;
-          font-weight: 700;
+          border-color: rgba(253, 230, 138, 0.5);
+          color: #fff7ed;
 
           &:hover {
-            background: rgba(124, 45, 18, 0.16);
-            color: #24190f;
+            background: rgba(224, 142, 54, 0.3);
+            color: #ffffff;
           }
         }
       }
 
       .wiki-breadcrumbs {
-        color: #523920;
-        font-family: Georgia, 'Times New Roman', serif;
+        color: #a8947a;
+        font-family: 'Space Grotesk', sans-serif;
+        text-transform: uppercase;
+        font-size: 0.76rem;
+        letter-spacing: 0.06em;
 
         a {
-          color: var(--wiki-btn, #8f2d11);
-          font-weight: 600;
+          color: var(--wiki-accent, #e08e36);
 
           &:hover {
-            color: #4a140f;
+            color: #fef3c7;
           }
         }
 
         .separator {
-          color: #826444;
+          color: #6b5a45;
         }
 
         .current-crumb {
-          color: #24190f;
+          color: #fef3c7;
           font-weight: 700;
         }
       }
 
       .article-header {
-        border-bottom: 2px dashed rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.6);
+        border-bottom: 2px dashed rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
 
         .article-badge {
-          color: #4a1d0b;
-          background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.24);
-          border-color: rgba(139, 90, 43, 0.5);
+          color: #fbbf24;
+          background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.16);
+          border: 1px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.5);
+          border-radius: 3px;
         }
 
         .article-title {
-          font-family: var(--font-fantasy-display, Georgia, serif);
-          color: #24190f;
-          letter-spacing: 0.03em;
-          text-shadow: 0 1px 0 rgba(255, 245, 224, 0.75);
+          font-family: 'Space Grotesk', sans-serif;
+          font-weight: 900;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: #fdf4e3;
+          text-shadow: 0 3px 14px rgba(224, 142, 54, 0.28);
         }
 
         .article-meta-bar {
-          color: #4a331c;
+          color: #c2ae92;
 
           i {
-            color: var(--wiki-btn, #8f2d11);
+            color: var(--wiki-accent, #e08e36);
           }
         }
 
         .btn-edit-article,
         .btn-delete-article {
-          color: #fdf3e1;
+          color: #fff7ed;
           background: linear-gradient(
             135deg,
-            rgba(var(--wiki-btn-rgb, 180, 83, 9), 0.92),
-            rgba(104, 40, 12, 0.96)
+            rgba(var(--wiki-btn-rgb, 180, 83, 9), 0.9),
+            rgba(124, 45, 18, 0.95)
           );
-          border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.68);
-          box-shadow: 0 2px 8px rgba(72, 32, 12, 0.24);
+          border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.65);
+          border-radius: 3px;
 
           &:hover {
-            background: linear-gradient(
-              135deg,
-              rgba(var(--wiki-btn-rgb, 180, 83, 9), 1),
-              rgba(124, 45, 18, 1)
-            );
+            background: var(--wiki-btn, #b45309);
+            border-color: #fbbf24;
             color: #ffffff;
           }
         }
 
         .btn-new-article-meta {
-          background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.26);
-          border: 1px solid rgba(139, 90, 43, 0.55);
-          color: #24190f;
-          font-family: Georgia, 'Times New Roman', serif;
+          background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.2);
+          border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
+          border-radius: 3px;
+          color: #fef3c7;
+          font-family: 'Space Grotesk', sans-serif;
           font-weight: 700;
 
           i {
-            color: var(--wiki-btn, #8f2d11);
+            color: #fbbf24;
           }
 
           &:hover {
-            background: var(--wiki-btn, #8f2d11);
-            border-color: var(--wiki-accent, #e08e36);
-            color: #fdf3e1;
-
-            i {
-              color: #fde68a;
-            }
+            background: var(--wiki-btn, #b45309);
+            border-color: #fbbf24;
+            color: #ffffff;
           }
         }
       }
 
-      /* Prehistoric Campfire Oral Narrator (Basalt & Ember Totem) */
+      /* Prehistoric Hearth-Fire & Bone Totem Narrator */
       .wiki-audio-narrator-bar {
-        background: linear-gradient(135deg, #271c13 0%, #17100a 100%);
-        border: 1px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
-        border-left: 4px solid var(--wiki-accent, #e08e36);
-        box-shadow: 0 8px 24px rgba(48, 28, 12, 0.32);
+        background: linear-gradient(135deg, #281d14 0%, #16100b 100%);
+        border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
+        border-left: 5px solid var(--wiki-accent, #e08e36);
+        border-radius: 4px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
 
         &.is-playing {
-          border-color: var(--wiki-accent, #e08e36);
-          box-shadow: 0 10px 28px rgba(48, 28, 12, 0.42);
+          border-color: #fbbf24;
+          box-shadow: 0 0 24px rgba(224, 142, 54, 0.25);
         }
 
         .narrator-left {
           .miku-avatar-badge {
-            background: linear-gradient(135deg, #6b2c0c 0%, #24140a 100%);
+            background: linear-gradient(135deg, #7c2d12 0%, #24140a 100%);
             border-color: var(--wiki-accent, #e08e36);
-            box-shadow: 0 0 12px rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.4);
+            box-shadow: 0 0 14px rgba(224, 142, 54, 0.45);
 
             .miku-halo-ring {
-              border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+              border-color: rgba(251, 191, 36, 0.5);
             }
 
             .miku-code {
               background: var(--wiki-btn, #b45309);
-              color: #fef3c7;
+              color: #fff7ed;
             }
 
             .miku-icon {
               color: #fbbf24;
-              filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.5));
+              filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.65));
             }
           }
 
           .narrator-info {
             .narrator-brand .brand-tag {
               color: #fbbf24;
+              letter-spacing: 0.12em;
             }
 
             .narrator-brand .audio-equalizer-bars .eq-bar {
-              background: var(--wiki-accent, #e08e36);
+              background: #fbbf24;
             }
 
             .narrator-current-text {
               .idle-label,
               .playing-label {
-                color: #e6d5b8;
+                color: #dfd0b8;
               }
 
               .snippet-preview {
@@ -1693,35 +1705,38 @@
               var(--wiki-btn, #b45309) 0%,
               #7c2d12 100%
             );
-            border: 1px solid var(--wiki-accent, #e08e36);
-            color: #fef3c7;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--wiki-accent, #e08e36);
+            border-radius: 3px;
+            color: #fff7ed;
           }
 
           .btn-narrator-main.is-pause {
             background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.25);
-            border: 1px solid var(--wiki-accent, #e08e36);
+            border: 2px solid var(--wiki-accent, #e08e36);
+            border-radius: 3px;
             color: #fde68a;
           }
 
           .btn-narrator-settings,
           .btn-narrator-stop {
             background: rgba(255, 236, 200, 0.08);
-            border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+            border: 1px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+            border-radius: 3px;
             color: #fde68a;
 
             &:hover,
             &.active {
-              background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.25);
-              border-color: var(--wiki-accent, #e08e36);
+              background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.28);
+              border-color: #fbbf24;
               color: #ffffff;
             }
           }
         }
 
         .narrator-settings-popover {
-          background: #1b150f;
-          border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
+          background: #1a140f;
+          border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.6);
+          border-radius: 4px;
 
           .settings-row {
             label {
@@ -1737,7 +1752,7 @@
             }
 
             .fixed-voice-badge {
-              background: #120d09;
+              background: #100c09;
               border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
               color: #fde68a;
             }
@@ -1748,16 +1763,17 @@
           border-top-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.35);
 
           .script-editor-header {
-            color: #fdf3e1;
+            color: #fef3c7;
 
             small {
-              color: #d6b888;
+              color: #bda480;
             }
           }
 
           textarea {
-            background: #120d09;
-            border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+            background: #100c09;
+            border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+            border-radius: 3px;
             color: #f5e6cc;
           }
 
@@ -1769,66 +1785,71 @@
         }
       }
 
-      /* Prehistoric Carved Bone & Sandstone TOC */
+      /* Prehistoric Carved Basalt TOC */
       .wiki-toc-box {
-        background: rgba(247, 236, 212, 0.84);
-        border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.52);
-        box-shadow: 0 4px 14px rgba(82, 52, 24, 0.14);
+        background: #241d17;
+        border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+        border-radius: 4px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
 
         .toc-header {
-          border-bottom-color: rgba(139, 90, 43, 0.3);
+          border-bottom: 2px dashed rgba(168, 128, 84, 0.3);
 
           .toc-title {
-            font-family: Georgia, 'Times New Roman', serif;
-            color: #4a1d0b;
+            font-family: 'Space Grotesk', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #fbbf24;
           }
 
           .btn-toggle-toc {
-            color: var(--wiki-btn, #8f2d11);
-            border-color: rgba(139, 90, 43, 0.42);
+            color: var(--wiki-accent, #e08e36);
+            border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
           }
         }
 
         .toc-list .toc-item {
           a {
-            font-family: Georgia, 'Times New Roman', serif;
-            color: #24190f;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #e6d7be;
             background: transparent;
+            border-radius: 3px;
 
             .toc-number {
-              color: var(--wiki-btn, #8f2d11);
-              font-weight: 700;
+              color: var(--wiki-accent, #e08e36);
+              font-weight: 800;
             }
 
             &:hover,
             &.active {
-              background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.24);
-              color: var(--wiki-btn, #8f2d11);
+              background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.22);
+              color: #fde68a;
 
               .toc-number {
-                color: var(--wiki-btn, #8f2d11);
+                color: #fbbf24;
               }
             }
           }
 
           &.level-2 > a {
-            background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.16);
-            color: #24190f;
+            background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.14);
+            color: #fef3c7;
           }
         }
       }
 
-      /* Prehistoric Carved Stone & Ochre Infobox */
+      /* Prehistoric Stone Slab Infobox */
       .wiki-infobox {
-        background: rgba(247, 236, 212, 0.9);
-        border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.65);
-        box-shadow: 0 8px 24px rgba(82, 52, 24, 0.18);
+        background: #221b15;
+        border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
+        border-radius: 4px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
 
         .infobox-header {
           background: linear-gradient(
             135deg,
-            rgba(var(--wiki-btn-rgb, 180, 83, 9), 0.95) 0%,
-            rgba(92, 34, 12, 0.98) 100%
+            rgba(var(--wiki-btn-rgb, 180, 83, 9), 0.92) 0%,
+            rgba(68, 30, 10, 0.98) 100%
           );
           border-bottom: 2px solid var(--wiki-accent, #e08e36);
 
@@ -1837,30 +1858,29 @@
           }
 
           .infobox-title {
-            font-family: var(--font-fantasy-display, Georgia, serif);
-            color: #fdf3e1;
+            font-family: 'Space Grotesk', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #fff7ed;
           }
         }
 
         .infobox-media .media-caption {
-          color: #523920;
-          font-family: Georgia, 'Times New Roman', serif;
+          color: #bda480;
         }
 
         .infobox-table {
           tr {
-            border-bottom-color: rgba(139, 90, 43, 0.26);
+            border-bottom-color: rgba(168, 128, 84, 0.22);
           }
 
           th {
-            background: rgba(139, 90, 43, 0.14);
-            color: #4a1d0b;
-            font-family: Georgia, 'Times New Roman', serif;
+            background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.14);
+            color: #fbbf24;
           }
 
           td {
-            color: #24190f;
-            font-family: Georgia, 'Times New Roman', serif;
+            color: #efe2c8;
           }
         }
       }
@@ -1868,102 +1888,105 @@
       .wiki-content-body,
       .wiki-content-renderer,
       .wiki-rendered-content {
-        color: #24190f;
-        font-family: Georgia, 'Times New Roman', serif;
+        color: #ebe0cc;
+        font-family: 'Space Grotesk', -apple-system, sans-serif;
 
         h1,
         h2,
         h3,
         h4 {
-          color: #4a1d0b;
-          border-bottom-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.5);
-          font-family: var(--font-fantasy-display, Georgia, serif);
-          letter-spacing: 0.03em;
+          color: #fbbf24;
+          border-bottom: 2px dashed rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.35);
+          font-family: 'Space Grotesk', sans-serif;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
           text-shadow: none;
         }
 
         h2::before {
           content: '◈';
-          color: var(--wiki-btn, #8f2d11);
+          color: var(--wiki-accent, #e08e36);
         }
 
         h3::before {
           content: '▲';
-          color: var(--wiki-accent, #e08e36);
-          font-size: 0.72rem;
+          color: #f59e0b;
+          font-size: 0.75rem;
         }
 
         h4::before {
           content: '▸';
-          color: var(--wiki-btn, #8f2d11);
+          color: var(--wiki-accent, #e08e36);
         }
 
         p,
         li,
         td,
         th {
-          color: #281c11;
+          color: #e6d7be;
         }
 
         ul li::marker,
         ol li::marker {
-          color: var(--wiki-btn, #8f2d11);
+          color: var(--wiki-accent, #e08e36);
         }
 
         strong {
-          color: #160d06;
+          color: #fff7ed;
         }
 
         em {
-          color: #4a331c;
+          color: #fde68a;
         }
 
         blockquote {
-          background: rgba(139, 90, 43, 0.14);
-          border-left: 4px solid var(--wiki-btn, #8f2d11);
-          color: #362311;
+          background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.12);
+          border-left: 4px solid var(--wiki-accent, #e08e36);
+          border-radius: 3px;
+          color: #fef3c7;
           box-shadow: none;
 
           &::before {
-            color: var(--wiki-btn, #8f2d11);
+            color: var(--wiki-accent, #e08e36);
           }
         }
 
         table,
         .wikitable {
-          background: rgba(247, 236, 212, 0.82);
-          border: 1px solid rgba(139, 90, 43, 0.45);
+          background: #1c1611;
+          border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.38);
 
           th {
-            background: rgba(139, 90, 43, 0.2);
-            color: #3b1c0a;
-            border-color: rgba(139, 90, 43, 0.35);
+            background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.2);
+            color: #fde68a;
+            border-color: rgba(168, 128, 84, 0.3);
           }
 
           td {
-            border-color: rgba(139, 90, 43, 0.25);
-            color: #24190f;
+            border-color: rgba(168, 128, 84, 0.22);
+            color: #efe2c8;
           }
         }
 
         code,
         pre {
-          background: rgba(139, 90, 43, 0.14);
-          border-color: rgba(139, 90, 43, 0.32);
-          color: #4a1d0b;
+          background: #120e0b;
+          border: 1px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.35);
+          color: #fde68a;
         }
 
         hr {
-          border-top-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.5);
+          border-top: 2px dashed rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.4);
         }
 
         a {
-          color: var(--wiki-btn, #8f2d11);
-          border-bottom-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.6);
+          color: #fbbf24;
+          border-bottom-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
 
           &:hover {
-            color: #5c1812;
-            border-bottom-color: var(--wiki-btn, #8f2d11);
+            color: #ffffff;
+            border-bottom-color: #fbbf24;
             text-shadow: none;
           }
         }
@@ -1971,38 +1994,41 @@
 
       .wiki-home-view {
         .wiki-home-hero {
-          border-bottom: 2px dashed rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
+          border-bottom: 2px dashed rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
 
           .hero-badge {
-            background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.22);
-            border: 1px solid rgba(139, 90, 43, 0.52);
-            color: #4a1d0b;
+            background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.18);
+            border: 1px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
+            border-radius: 3px;
+            color: #fbbf24;
           }
 
           .hero-title {
-            font-family: var(--font-fantasy-display, Georgia, serif);
-            color: #24190f;
-            letter-spacing: 0.03em;
-            text-shadow: 0 1px 0 rgba(255, 245, 224, 0.8);
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #fdf4e3;
+            text-shadow: 0 3px 16px rgba(224, 142, 54, 0.3);
           }
 
           .hero-description {
-            font-family: Georgia, 'Times New Roman', serif;
-            color: #3d2a16;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #d6c7b2;
 
             strong {
-              color: #160d06;
+              color: #fef3c7;
             }
           }
 
           .hero-stats-row .stat-chip {
-            background: rgba(247, 236, 212, 0.85);
-            border: 1px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.5);
-            color: #3d2a16;
-            box-shadow: 0 2px 6px rgba(82, 52, 24, 0.1);
+            background: #241d17;
+            border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.38);
+            border-radius: 3px;
+            color: #dfd0b8;
 
             strong {
-              color: #160d06;
+              color: #fde68a;
             }
           }
 
@@ -2012,86 +2038,89 @@
               var(--wiki-btn, #b45309) 0%,
               #7c2d12 100%
             );
-            border: 1px solid var(--wiki-accent, #e08e36);
-            color: #fdf3e1;
-            font-family: Georgia, 'Times New Roman', serif;
-            box-shadow: 0 4px 14px rgba(82, 32, 12, 0.28);
+            border: 2px solid var(--wiki-accent, #e08e36);
+            border-radius: 3px;
+            color: #fff7ed;
+            font-family: 'Space Grotesk', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 
             &:hover {
-              background: linear-gradient(135deg, #c25b0a 0%, #8f3213 100%);
+              background: linear-gradient(135deg, #d97706 0%, #9a3412 100%);
+              border-color: #fbbf24;
               color: #ffffff;
             }
           }
         }
 
         .wiki-search-portal-section {
-          background: rgba(247, 236, 212, 0.8);
-          border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.5);
-          box-shadow: 0 6px 20px rgba(82, 52, 24, 0.14);
+          background: #221b15;
+          border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+          border-radius: 4px;
+          box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
 
           .search-portal-input-container {
             .search-icon {
-              color: var(--wiki-btn, #8f2d11);
+              color: var(--wiki-accent, #e08e36);
             }
 
             .search-portal-input {
-              background: #f9f0dc;
-              border-color: rgba(139, 90, 43, 0.45);
-              color: #24190f;
-              font-family: Georgia, 'Times New Roman', serif;
-              box-shadow: inset 0 2px 5px rgba(82, 52, 24, 0.14);
+              background: #120e0b;
+              border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+              border-radius: 3px;
+              color: #fef3c7;
+              font-family: 'Space Grotesk', sans-serif;
 
               &::placeholder {
-                color: #705334;
+                color: #8f7a60;
               }
 
               &:focus {
-                background: #fffaf0;
-                border-color: var(--wiki-accent, #e08e36);
-                box-shadow: 0 0 0 3px rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.24);
+                background: #0d0a08;
+                border-color: #fbbf24;
+                box-shadow: 0 0 0 3px rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.25);
               }
             }
 
             .btn-clear-search {
-              color: #705334;
+              color: #bda480;
 
               &:hover {
-                color: #24190f;
+                color: #ffffff;
               }
             }
           }
 
           .wiki-tags-filter-bar {
             .tags-label {
-              color: #4a331c;
-              font-family: Georgia, 'Times New Roman', serif;
+              color: #c2ae92;
             }
 
             .filter-pill {
-              background: rgba(232, 213, 181, 0.9);
-              border-color: rgba(139, 90, 43, 0.42);
-              color: #24190f;
-              font-family: Georgia, 'Times New Roman', serif;
+              background: #18130f;
+              border: 1px solid rgba(168, 128, 84, 0.4);
+              border-radius: 3px;
+              color: #e2d2b7;
 
               .pill-count {
-                background: rgba(139, 90, 43, 0.16);
-                color: #24190f;
+                background: rgba(255, 255, 255, 0.08);
+                color: #fde68a;
               }
 
               &:hover {
-                border-color: var(--wiki-btn, #8f2d11);
-                color: var(--wiki-btn, #8f2d11);
+                border-color: var(--wiki-accent, #e08e36);
+                color: #fbbf24;
               }
 
               &.active {
-                background: var(--wiki-btn, #8f2d11);
-                border-color: #6b1c15;
-                color: #fdf3e1;
-                box-shadow: 0 2px 8px rgba(139, 38, 29, 0.28);
+                background: var(--wiki-btn, #b45309);
+                border-color: #fbbf24;
+                color: #fff7ed;
 
                 .pill-count {
-                  background: rgba(255, 255, 255, 0.22);
-                  color: #fdf3e1;
+                  background: rgba(0, 0, 0, 0.28);
+                  color: #ffffff;
                 }
               }
             }
@@ -2100,88 +2129,87 @@
 
         .wiki-search-results-section {
           .results-header .results-heading {
-            font-family: var(--font-fantasy-display, Georgia, serif);
-            color: #24190f;
+            font-family: 'Space Grotesk', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #fdf4e3;
           }
 
           .results-grid .search-result-card {
-            background: rgba(247, 236, 212, 0.86);
-            border: 1px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.48);
-            border-left: 4px solid var(--wiki-btn, #8f2d11);
-            box-shadow: 0 4px 12px rgba(82, 52, 24, 0.12);
+            background: #241d17;
+            border: 2px solid rgba(168, 128, 84, 0.38);
+            border-left: 4px solid var(--wiki-accent, #e08e36);
+            border-radius: 4px;
 
             .result-card-title {
-              font-family: Georgia, 'Times New Roman', serif;
-              color: #24190f;
+              color: #fef3c7;
             }
 
             .result-card-excerpt {
-              font-family: Georgia, 'Times New Roman', serif;
-              color: #3d2a16;
+              color: #d6c7b2;
             }
           }
         }
 
         .wiki-spotlight-section .spotlight-card {
-          background: linear-gradient(
-            135deg,
-            rgba(247, 236, 212, 0.9) 0%,
-            rgba(232, 213, 181, 0.95) 100%
-          );
-          border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
-          box-shadow: 0 8px 24px rgba(82, 52, 24, 0.16);
+          background: linear-gradient(135deg, #282019 0%, #17120e 100%);
+          border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.5);
+          border-radius: 4px;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
 
           .spotlight-content {
             .spotlight-tag {
-              color: var(--wiki-btn, #8f2d11);
+              color: #fbbf24;
             }
 
             .spotlight-title {
-              font-family: var(--font-fantasy-display, Georgia, serif);
-              color: #24190f;
+              font-family: 'Space Grotesk', sans-serif;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
+              color: #fdf4e3;
             }
 
             .spotlight-excerpt {
-              font-family: Georgia, 'Times New Roman', serif;
-              color: #3d2a16;
+              color: #d6c7b2;
             }
 
             .spotlight-actions .btn-spotlight-read {
               background: linear-gradient(
                 135deg,
-                var(--wiki-btn, #8f2d11) 0%,
-                #6b1c15 100%
+                var(--wiki-btn, #b45309) 0%,
+                #7c2d12 100%
               );
-              border: 1px solid var(--wiki-accent, #e08e36);
-              color: #fdf3e1;
-              font-family: Georgia, 'Times New Roman', serif;
-              box-shadow: 0 4px 12px rgba(82, 32, 12, 0.28);
+              border: 2px solid var(--wiki-accent, #e08e36);
+              border-radius: 3px;
+              color: #fff7ed;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
 
               &:hover {
+                background: linear-gradient(135deg, #d97706 0%, #9a3412 100%);
                 color: #ffffff;
               }
             }
           }
 
           .spotlight-infobox-preview {
-            background: rgba(235, 218, 188, 0.88);
-            border: 1px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
-            color: #24190f;
+            background: #18130e;
+            border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+            border-radius: 3px;
+            color: #efe2c8;
 
             .infobox-preview-header {
-              color: var(--wiki-btn, #8f2d11);
-              border-bottom-color: rgba(139, 90, 43, 0.3);
-              font-family: Georgia, 'Times New Roman', serif;
+              color: #fbbf24;
+              border-bottom-color: rgba(168, 128, 84, 0.25);
             }
 
             .infobox-preview-list li {
               .prop-key {
-                color: #4a331c;
-                font-family: Georgia, 'Times New Roman', serif;
+                color: #bda480;
               }
 
               .prop-val {
-                color: #24190f;
+                color: #fef3c7;
                 font-weight: 700;
               }
             }
@@ -2190,67 +2218,70 @@
 
         .wiki-directory-section {
           .directory-header {
-            border-bottom-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+            border-bottom: 2px dashed rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.35);
 
             .directory-title-wrap {
               h2 {
-                font-family: var(--font-fantasy-display, Georgia, serif);
-                color: #24190f;
+                font-family: 'Space Grotesk', sans-serif;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: #fdf4e3;
               }
 
               p {
-                font-family: Georgia, 'Times New Roman', serif;
-                color: #4a331c;
+                color: #bda480;
               }
             }
 
             .directory-mode-toggle {
-              background: rgba(232, 213, 181, 0.88);
-              border-color: rgba(139, 90, 43, 0.45);
+              background: #18130f;
+              border: 2px solid rgba(168, 128, 84, 0.35);
+              border-radius: 3px;
 
               .btn-mode {
-                color: #4a331c;
-                font-family: Georgia, 'Times New Roman', serif;
+                color: #bda480;
+                border-radius: 2px;
 
                 &:hover {
-                  color: #24190f;
+                  color: #fef3c7;
                 }
 
                 &.active {
-                  background: var(--wiki-btn, #8f2d11);
-                  color: #fdf3e1;
-                  border-color: #6b1c15;
+                  background: var(--wiki-btn, #b45309);
+                  color: #fff7ed;
+                  border-color: var(--wiki-accent, #e08e36);
                 }
               }
             }
           }
 
           .category-directory-grid .category-group-card {
-            background: rgba(247, 236, 212, 0.84);
-            border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
-            box-shadow: 0 4px 14px rgba(82, 52, 24, 0.12);
+            background: #241d17;
+            border: 2px solid rgba(168, 128, 84, 0.35);
+            border-radius: 4px;
 
             .category-group-header {
-              border-bottom-color: rgba(139, 90, 43, 0.25);
+              border-bottom: 2px dashed rgba(168, 128, 84, 0.25);
 
               h3 {
-                font-family: Georgia, 'Times New Roman', serif;
-                color: #3b1c0a;
+                color: #fde68a;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
               }
 
               .category-count-badge {
-                color: #4a331c;
-                background: rgba(139, 90, 43, 0.15);
+                color: #fbbf24;
+                background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.16);
               }
             }
 
             .category-articles-list li .article-item-link {
-              font-family: Georgia, 'Times New Roman', serif;
-              color: #24190f;
+              color: #e6d7be;
+              border-radius: 3px;
 
               &:hover {
-                background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.2);
-                color: var(--wiki-btn, #8f2d11);
+                background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.18);
+                color: #fbbf24;
               }
             }
           }
@@ -2258,36 +2289,36 @@
           .alphabetical-directory-container .alpha-letter-block {
             .letter-header {
               .letter-char {
-                font-family: var(--font-fantasy-display, Georgia, serif);
-                color: var(--wiki-btn, #8f2d11);
-                background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.2);
-                border-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.55);
+                color: #fbbf24;
+                background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.18);
+                border: 2px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+                border-radius: 3px;
               }
 
               .letter-line {
-                background: rgba(139, 90, 43, 0.28);
+                background: rgba(168, 128, 84, 0.28);
               }
             }
 
             .alpha-articles-list li .alpha-article-link {
-              background: rgba(247, 236, 212, 0.82);
-              border-color: rgba(139, 90, 43, 0.36);
+              background: #241d17;
+              border: 1px solid rgba(168, 128, 84, 0.3);
+              border-radius: 3px;
 
               .art-title {
-                font-family: Georgia, 'Times New Roman', serif;
-                color: #24190f;
+                color: #fef3c7;
               }
 
               .art-cat {
-                color: #5c4024;
+                color: #a8947a;
               }
 
               &:hover {
-                border-color: var(--wiki-btn, #8f2d11);
-                background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.16);
+                border-color: var(--wiki-accent, #e08e36);
+                background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.14);
 
                 .art-title {
-                  color: var(--wiki-btn, #8f2d11);
+                  color: #fbbf24;
                 }
               }
             }
@@ -2296,54 +2327,51 @@
       }
 
       .wiki-category-tags {
-        border-top-color: rgba(139, 90, 43, 0.35);
+        border-top: 2px dashed rgba(168, 128, 84, 0.3);
 
         .tag-title {
-          color: #4a1d0b;
-          font-family: Georgia, 'Times New Roman', serif;
-          font-weight: 700;
+          color: #e6c696;
         }
 
         .category-badge {
-          background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.24);
-          border: 1px solid rgba(139, 90, 43, 0.5);
-          color: #24190f;
-          font-family: Georgia, 'Times New Roman', serif;
-          font-weight: 700;
+          background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.2);
+          border: 1px solid rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.5);
+          border-radius: 3px;
+          color: #fde68a;
         }
       }
 
       .article-footer-nav {
-        border-top-color: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.45);
+        border-top: 2px dashed rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.35);
 
         .article-paging-bar {
           .paging-btn {
-            background: rgba(247, 236, 212, 0.86);
-            border: 1px solid rgba(139, 90, 43, 0.45);
+            background: #241d17;
+            border: 2px solid rgba(168, 128, 84, 0.35);
+            border-radius: 3px;
 
             .paging-dir {
-              color: var(--wiki-btn, #8f2d11);
+              color: var(--wiki-accent, #e08e36);
             }
 
             .paging-title {
-              font-family: Georgia, 'Times New Roman', serif;
-              color: #24190f;
+              color: #fef3c7;
             }
 
             &.prev-btn {
-              border-left: 3px solid var(--wiki-btn, #8f2d11);
+              border-left: 4px solid var(--wiki-accent, #e08e36);
             }
 
             &.next-btn {
-              border-right: 3px solid var(--wiki-btn, #8f2d11);
+              border-right: 4px solid var(--wiki-accent, #e08e36);
             }
 
             &:hover {
-              border-color: var(--wiki-accent, #e08e36);
-              background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.2);
+              border-color: #fbbf24;
+              background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.14);
 
               .paging-title {
-                color: var(--wiki-btn, #8f2d11);
+                color: #fbbf24;
               }
             }
           }
@@ -2351,49 +2379,49 @@
           .btn-return-home {
             background: linear-gradient(
               135deg,
-              var(--wiki-btn, #8f2d11) 0%,
-              #6b1c15 100%
+              var(--wiki-btn, #b45309) 0%,
+              #7c2d12 100%
             );
-            border: 1px solid var(--wiki-accent, #e08e36);
-            color: #fdf3e1;
-            font-family: Georgia, 'Times New Roman', serif;
-            box-shadow: 0 3px 10px rgba(82, 32, 12, 0.26);
+            border: 2px solid var(--wiki-accent, #e08e36);
+            border-radius: 3px;
+            color: #fff7ed;
 
             &:hover {
-              background: linear-gradient(135deg, #a33414 0%, #7c2219 100%);
-              color: #ffffff;
+              background: var(--wiki-accent, #e08e36);
+              color: #14100c;
             }
           }
         }
 
         .related-articles-section {
-          background: rgba(247, 236, 212, 0.84);
-          border: 1px solid rgba(139, 90, 43, 0.42);
+          background: #241d17;
+          border: 2px solid rgba(168, 128, 84, 0.35);
+          border-radius: 4px;
 
           .related-heading {
-            font-family: var(--font-fantasy-display, Georgia, serif);
-            color: #24190f;
+            color: #fbbf24;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
           }
 
           .related-card {
-            background: rgba(232, 213, 181, 0.82);
-            border-color: rgba(139, 90, 43, 0.38);
+            background: #1a140f;
+            border: 1px solid rgba(168, 128, 84, 0.32);
+            border-radius: 3px;
 
             .rel-title {
-              font-family: Georgia, 'Times New Roman', serif;
-              color: #24190f;
+              color: #fef3c7;
             }
 
             .rel-cat {
-              color: #5c4024;
+              color: #a8947a;
             }
 
             &:hover {
-              border-color: var(--wiki-btn, #8f2d11);
-              background: rgba(var(--wiki-accent-rgb, 224, 142, 54), 0.18);
+              border-color: var(--wiki-accent, #e08e36);
 
               .rel-title {
-                color: var(--wiki-btn, #8f2d11);
+                color: #fbbf24;
               }
             }
           }
