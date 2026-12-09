@@ -18,6 +18,37 @@
     padding: 1.25rem 1.25rem 1rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
+    .sidebar-debug-top-row {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 0.6rem;
+
+      .sidebar-theme-settings-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.6rem;
+        border-radius: 6px;
+        background: rgba(var(--wiki-btn-rgb, 0, 242, 254), 0.14);
+        border: 1px solid rgba(var(--wiki-accent-rgb, 0, 255, 255), 0.45);
+        color: var(--wiki-accent, #00ffff);
+        font-family: var(--font-mono, monospace);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: rgba(var(--wiki-btn-rgb, 0, 242, 254), 0.28);
+          border-color: var(--wiki-accent, #00ffff);
+          color: #ffffff;
+          box-shadow: 0 0 10px rgba(var(--wiki-accent-rgb, 0, 255, 255), 0.3);
+        }
+      }
+    }
+
     .sidebar-campaign-switcher {
       display: flex;
       align-items: stretch;

@@ -18,6 +18,7 @@ export interface WikiSidebarProps {
   onSearchChange: (q: string) => void;
   onSelectCategory: (cat: string | null) => void;
   onNewArticle?: () => void;
+  onOpenThemeSettings?: () => void;
   isDebug?: boolean;
   folderOrder?: string[];
   onRenameFolder?: (oldName: string, newName: string) => void;
@@ -43,6 +44,7 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
   searchResults,
   onSearchChange,
   onNewArticle,
+  onOpenThemeSettings,
   isDebug = false,
   folderOrder = [],
   onRenameFolder,
@@ -225,6 +227,20 @@ export const WikiSidebar: FC<WikiSidebarProps> = ({
   return (
     <aside className="wiki-sidebar" aria-label="Navegación de la Wiki">
       <div className="sidebar-header">
+        {isDebug && onOpenThemeSettings && (
+          <div className="sidebar-debug-top-row">
+            <button
+              type="button"
+              className="sidebar-theme-settings-btn"
+              onClick={onOpenThemeSettings}
+              title="Configurar temática y colores de la Wiki"
+              aria-label="Configurar temática y colores de la Wiki"
+            >
+              <i className="fas fa-cog" aria-hidden />
+              <span>Temática & Colores</span>
+            </button>
+          </div>
+        )}
         <div className="sidebar-campaign-switcher">
           {prevCampaign && (
             <button

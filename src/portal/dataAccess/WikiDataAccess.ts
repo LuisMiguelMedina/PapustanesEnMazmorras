@@ -20,11 +20,20 @@ import {
 } from '../models/Wiki/WikiModels';
 import { CampaignDataAccess } from './CampaignDataAccess';
 
+export type WikiThemePreset = 'tech' | 'medieval' | 'prehistoric';
+
+export interface WikiThemeConfig {
+  preset: WikiThemePreset;
+  accentColor?: string | null;
+  buttonColor?: string | null;
+}
+
 interface WikiFirebasePayload {
   customArticles?: WikiArticleBase[];
   deletedSlugs?: string[];
   folderOrder?: string[];
   overrides?: Record<string, string>;
+  theme?: WikiThemeConfig;
 }
 
 export class WikiDataAccess {
@@ -51,6 +60,11 @@ export class WikiDataAccess {
       const orderRaw = localStorage.getItem(`wiki_folder_order_${campaignID}`);
       if (orderRaw) {
         payload.folderOrder = JSON.parse(orderRaw);
+      }
+
+      const themeRaw = localStorage.getItem(`wiki_theme_${campaignID}`);
+      if (themeRaw) {
+        payload.theme = JSON.parse(themeRaw);
       }
 
       const overridePrefix = `wiki_override_${campaignID}_`;
@@ -112,6 +126,9 @@ export class WikiDataAccess {
               JSON.stringify(data.folderOrder),
             );
           }
+          if (data.theme && typeof data.theme === 'object') {
+            localStorage.setItem(`wiki_theme_${campaignID}`, JSON.stringify(data.theme));
+          }
           if (data.overrides && typeof data.overrides === 'object') {
             Object.entries(data.overrides).forEach(([slug, content]) => {
               if (typeof content === 'string') {
@@ -167,7 +184,7 @@ export class WikiDataAccess {
             ArticleSlug: defaultSlug,
             ArticleTitle: camp.CampaignTitle,
             ArticleSubtitle: camp.CampaignSystem,
-            ArticleCategories: ['Categoría:Expedientes', 'Categoría:Lore'],
+            ArticleCategories: ['Categoría:Lore'],
             ArticleContent: `== ${camp.CampaignTitle} ==\n\n${
               camp.CampaignDescription ||
               'Bienvenido al archivo de expedientes y crónicas de esta campaña.'
@@ -1167,6 +1184,49 @@ export class WikiDataAccess {
       const canonicalSlug = this.ResolveAlias(campaignID, articleSlug);
       const overrideKey = `wiki_override_${campaignID}_${canonicalSlug}`;
       localStorage.removeItem(overrideKey);
+      this.syncCampaignToFirebase(campaignID);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Retrieves the persisted wiki visual theme (preset + colors) for a campaign.
+   */
+  public static GetTheme(campaignID: string): WikiThemeConfig {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) {
+        return { preset: 'tech' };
+      }
+      const raw = localStorage.getItem(`wiki_theme_${campaignID}`);
+      if (!raw) return { preset: 'tech' };
+      const parsed = JSON.parse(raw) as Partial<WikiThemeConfig>;
+      const preset: WikiThemePreset =
+        parsed.preset === 'medieval' || parsed.preset === 'prehistoric' ? parsed.preset : 'tech';
+      return {
+        preset,
+        accentColor: typeof parsed.accentColor === 'string' ? parsed.accentColor : null,
+        buttonColor: typeof parsed.buttonColor === 'string' ? parsed.buttonColor : null,
+      };
+    } catch {
+      return { preset: 'tech' };
+    }
+  }
+
+  /**
+   * Persists the wiki visual theme for a campaign and syncs to Firebase.
+   */
+  public static SaveTheme(campaignID: string, theme: WikiThemeConfig): boolean {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return false;
+      const sanitized: WikiThemeConfig = {
+        preset:
+          theme.preset === 'medieval' || theme.preset === 'prehistoric' ? theme.preset : 'tech',
+        accentColor: theme.accentColor?.trim() || null,
+        buttonColor: theme.buttonColor?.trim() || null,
+      };
+      localStorage.setItem(`wiki_theme_${campaignID}`, JSON.stringify(sanitized));
       this.syncCampaignToFirebase(campaignID);
       return true;
     } catch {

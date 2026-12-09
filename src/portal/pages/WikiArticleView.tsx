@@ -8,8 +8,12 @@ import { WikiTableOfContents } from '../components/wiki/WikiTableOfContents';
 import { WikiAudioNarrator } from '../components/wiki/WikiAudioNarrator';
 import { WikiArticleEditorModal } from '../components/wiki/WikiArticleEditorModal';
 import { WikiNewArticleModal } from '../components/wiki/WikiNewArticleModal';
+import {
+  WIKI_THEME_PRESET_DEFAULTS,
+  WikiThemeModal,
+} from '../components/wiki/WikiThemeModal';
 import { extractHeadings } from '../components/wiki/wikiHelpers';
-import { WikiDataAccess } from '../dataAccess/WikiDataAccess';
+import { WikiDataAccess, type WikiThemeConfig } from '../dataAccess/WikiDataAccess';
 import { useDebugMode } from '../hooks/useDebugMode';
 import { useWikiViewModel } from '../viewModels/useWikiViewModel';
 import './WikiArticleView.scss';
@@ -68,9 +72,14 @@ export const WikiArticleView: FC = () => {
   const [customContent, setCustomContent] = useState<string | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState<boolean>(false);
   const [isNewArticleOpen, setIsNewArticleOpen] = useState<boolean>(false);
+  const [isThemeModalOpen, setIsThemeModalOpen] = useState<boolean>(false);
+  const [themeConfig, setThemeConfig] = useState<WikiThemeConfig>(() =>
+    WikiDataAccess.GetTheme(campaignID),
+  );
 
   useEffect(() => {
     setCustomContent(null);
+    setThemeConfig(WikiDataAccess.GetTheme(campaignID));
   }, [articleSlug, campaignID]);
 
   const effectiveContent = customContent ?? currentArticle?.ArticleContent ?? '';
@@ -115,19 +124,33 @@ export const WikiArticleView: FC = () => {
   }, [campaignID, articles]);
 
   const wikiThemeStyle = useMemo<CSSProperties>(() => {
-    const accentHex = campaign?.CampaignBorderColor?.trim() || '#00ffff';
+    const presetDefaults = WIKI_THEME_PRESET_DEFAULTS[themeConfig.preset];
+    const accentHex =
+      themeConfig.accentColor?.trim() ||
+      (themeConfig.preset === 'tech' ? campaign?.CampaignBorderColor?.trim() : '') ||
+      presetDefaults.accentColor;
     const buttonHex =
-      campaign?.CampaignButtonColor?.trim() || campaign?.CampaignBorderColor?.trim() || '#00f2fe';
+      themeConfig.buttonColor?.trim() ||
+      (themeConfig.preset === 'tech' ? campaign?.CampaignButtonColor?.trim() : '') ||
+      presetDefaults.buttonColor;
     return {
       '--wiki-accent': accentHex,
       '--wiki-accent-rgb': hexToRgbTuple(accentHex, '0, 255, 255'),
       '--wiki-btn': buttonHex,
       '--wiki-btn-rgb': hexToRgbTuple(buttonHex, '0, 242, 254'),
     } as CSSProperties;
-  }, [campaign?.CampaignBorderColor, campaign?.CampaignButtonColor]);
+  }, [
+    themeConfig,
+    campaign?.CampaignBorderColor,
+    campaign?.CampaignButtonColor,
+  ]);
 
   return (
-    <div className="wiki-view-container" style={wikiThemeStyle}>
+    <div
+      className="wiki-view-container"
+      data-wiki-theme={themeConfig.preset}
+      style={wikiThemeStyle}
+    >
       <WikiSidebar
         campaign={campaign}
         campaigns={campaigns}
@@ -140,6 +163,7 @@ export const WikiArticleView: FC = () => {
         onSearchChange={setSearchQuery}
         onSelectCategory={setSelectedCategory}
         onNewArticle={isDebug ? () => setIsNewArticleOpen(true) : undefined}
+        onOpenThemeSettings={isDebug ? () => setIsThemeModalOpen(true) : undefined}
         isDebug={isDebug}
         folderOrder={folderOrder}
         onRenameFolder={
@@ -482,6 +506,21 @@ export const WikiArticleView: FC = () => {
                 setIsEditorOpen(true);
               }, 150);
             }}
+          />
+        )}
+
+        {/* Modal de configuración de temática y colores de la Wiki */}
+        {isDebug && isThemeModalOpen && (
+          <WikiThemeModal
+            isOpen={isThemeModalOpen}
+            campaignTitle={campaign?.CampaignTitle || campaignID}
+            initialTheme={themeConfig}
+            onSave={(nextTheme) => {
+              WikiDataAccess.SaveTheme(campaignID, nextTheme);
+              setThemeConfig(nextTheme);
+              setIsThemeModalOpen(false);
+            }}
+            onClose={() => setIsThemeModalOpen(false)}
           />
         )}
       </main>

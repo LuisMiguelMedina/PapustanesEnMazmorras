@@ -180,5 +180,19 @@ describe('WikiDataAccess debug-mode persistence & Firebase sync', () => {
     const articles = WikiDataAccess.getArticlesForCampaign('golden-21');
     expect(articles.some((a) => a.ArticleTitle.includes('Proyecto Golden-21'))).toBe(false);
     expect(articles.some((a) => a.ArticleTitle === 'Bloomburrow')).toBe(true);
+    const bloomburrow = articles.find((a) => a.ArticleTitle === 'Bloomburrow');
+    expect(bloomburrow?.ArticleCategories).toEqual(['Categoría:Lore']);
+
+    const saved = WikiDataAccess.SaveTheme('golden-21', {
+      preset: 'medieval',
+      accentColor: '#c98a2c',
+      buttonColor: '#9a3412',
+    });
+    expect(saved).toBe(true);
+    expect(WikiDataAccess.GetTheme('golden-21')).toEqual({
+      preset: 'medieval',
+      accentColor: '#c98a2c',
+      buttonColor: '#9a3412',
+    });
   });
 });
