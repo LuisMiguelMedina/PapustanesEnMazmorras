@@ -140,11 +140,21 @@ export class WikiDataAccess {
     if (campaignID === 'bttf') {
       baseArticles = [...BTTF_WIKI_SEED];
     } else if (campaignID === 'golden-21') {
-      baseArticles = [...GOLDEN_21_WIKI_SEED];
+      const campRes = CampaignDataAccess.Find({ CampaignID: campaignID });
+      const title = campRes.Result?.CampaignTitle;
+      if (!title || title === 'Proyecto Golden-21: Echo Phase') {
+        baseArticles = [...GOLDEN_21_WIKI_SEED];
+      }
     } else if (campaignID === 'cronicas-eones') {
-      baseArticles = [...EONES_WIKI_SEED];
-    } else {
-      // Dynamic fallback for any campaign registered in CampaignDataAccess
+      const campRes = CampaignDataAccess.Find({ CampaignID: campaignID });
+      const title = campRes.Result?.CampaignTitle;
+      if (!title || title === 'Crónicas de los Eones Primordiales') {
+        baseArticles = [...EONES_WIKI_SEED];
+      }
+    }
+
+    if (baseArticles.length === 0) {
+      // Dynamic fallback for any campaign registered in CampaignDataAccess (or renamed seed)
       const campRes = CampaignDataAccess.Find({ CampaignID: campaignID });
       if (campRes.CodeNumber === 302 && campRes.Result) {
         const camp = campRes.Result;
@@ -197,7 +207,11 @@ export class WikiDataAccess {
           if (Array.isArray(customList)) {
             const slugMap = new Map<string, WikiArticleBase>();
             baseArticles.forEach((a) => slugMap.set(a.ArticleSlug, a));
-            customList.forEach((a) => slugMap.set(a.ArticleSlug, a));
+            customList.forEach((a) => {
+              if (a && (!a.CampaignID || a.CampaignID === campaignID)) {
+                slugMap.set(a.ArticleSlug, a);
+              }
+            });
             baseArticles = Array.from(slugMap.values());
           }
         }

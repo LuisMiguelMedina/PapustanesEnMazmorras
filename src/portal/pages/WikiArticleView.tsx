@@ -1,4 +1,4 @@
-import { FC, useState, useMemo, useEffect } from 'react';
+import { FC, useState, useMemo, useEffect, type CSSProperties } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { WikiContentRenderer } from '../components/wiki/WikiContentRenderer';
 import { WikiInfobox } from '../components/wiki/WikiInfobox';
@@ -13,6 +13,23 @@ import { WikiDataAccess } from '../dataAccess/WikiDataAccess';
 import { useDebugMode } from '../hooks/useDebugMode';
 import { useWikiViewModel } from '../viewModels/useWikiViewModel';
 import './WikiArticleView.scss';
+
+function hexToRgbTuple(hex: string | null | undefined, fallback: string): string {
+  if (!hex) return fallback;
+  const clean = hex.trim().replace(/^#/, '');
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return fallback;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
 
 export const WikiArticleView: FC = () => {
   const navigate = useNavigate();
@@ -97,8 +114,20 @@ export const WikiArticleView: FC = () => {
     setFolderOrder(WikiDataAccess.GetFolderOrder(campaignID));
   }, [campaignID, articles]);
 
+  const wikiThemeStyle = useMemo<CSSProperties>(() => {
+    const accentHex = campaign?.CampaignBorderColor?.trim() || '#00ffff';
+    const buttonHex =
+      campaign?.CampaignButtonColor?.trim() || campaign?.CampaignBorderColor?.trim() || '#00f2fe';
+    return {
+      '--wiki-accent': accentHex,
+      '--wiki-accent-rgb': hexToRgbTuple(accentHex, '0, 255, 255'),
+      '--wiki-btn': buttonHex,
+      '--wiki-btn-rgb': hexToRgbTuple(buttonHex, '0, 242, 254'),
+    } as CSSProperties;
+  }, [campaign?.CampaignBorderColor, campaign?.CampaignButtonColor]);
+
   return (
-    <div className="wiki-view-container">
+    <div className="wiki-view-container" style={wikiThemeStyle}>
       <WikiSidebar
         campaign={campaign}
         campaigns={campaigns}

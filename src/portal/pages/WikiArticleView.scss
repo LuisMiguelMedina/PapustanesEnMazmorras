@@ -1,4 +1,4 @@
-.wiki-view-container {
+﻿.wiki-view-container {
   display: flex;
   min-height: calc(100vh - 72px);
   background: #06070d;
@@ -64,7 +64,7 @@
       margin-bottom: 2rem;
 
       a {
-        color: #00cccc;
+        color: var(--wiki-accent, #00cccc);
         text-decoration: none;
         transition: color 0.2s ease;
 
@@ -86,7 +86,7 @@
     .article-header {
       margin-bottom: 2rem;
       padding-bottom: 1.5rem;
-      border-bottom: 1px solid rgba(0, 255, 255, 0.25);
+      border-bottom: 1px solid rgba(var(--wiki-accent-rgb, 0, 255, 255), 0.25);
       position: relative;
 
       .article-badge {
@@ -98,12 +98,12 @@
         font-weight: 700;
         letter-spacing: 0.15em;
         text-transform: uppercase;
-        color: #00ffff;
+        color: var(--wiki-accent, #00ffff);
         margin-bottom: 0.75rem;
-        background: rgba(0, 255, 255, 0.08);
+        background: rgba(var(--wiki-accent-rgb, 0, 255, 255), 0.08);
         padding: 4px 10px;
         border-radius: 4px;
-        border: 1px solid rgba(0, 255, 255, 0.25);
+        border: 1px solid rgba(var(--wiki-accent-rgb, 0, 255, 255), 0.25);
       }
 
       .article-title {
@@ -114,7 +114,7 @@
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.1;
-        text-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        text-shadow: 0 0 20px rgba(var(--wiki-accent-rgb, 0, 255, 255), 0.3);
       }
 
       .article-meta-bar {
@@ -143,8 +143,8 @@
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          background: rgba(0, 242, 254, 0.12);
-          border: 1px solid rgba(0, 242, 254, 0.35);
+          background: rgba(var(--wiki-btn-rgb, 0, 242, 254), 0.12);
+          border: 1px solid rgba(var(--wiki-btn-rgb, 0, 242, 254), 0.35);
           color: #f1f5f9;
           font-family: 'Space Grotesk', -apple-system, sans-serif;
           font-size: 0.78rem;
@@ -155,10 +155,10 @@
           transition: all 0.2s ease;
 
           &:hover {
-            background: rgba(0, 242, 254, 0.25);
-            border-color: #00f2fe;
-            color: #00f2fe;
-            box-shadow: 0 0 12px rgba(0, 242, 254, 0.3);
+            background: rgba(var(--wiki-btn-rgb, 0, 242, 254), 0.25);
+            border-color: var(--wiki-btn, #00f2fe);
+            color: var(--wiki-btn, #00f2fe);
+            box-shadow: 0 0 12px rgba(var(--wiki-btn-rgb, 0, 242, 254), 0.3);
             transform: translateY(-1px);
           }
         }
@@ -209,7 +209,7 @@
         }
 
         i {
-          color: #00cccc;
+          color: var(--wiki-accent, #00cccc);
         }
       }
     }

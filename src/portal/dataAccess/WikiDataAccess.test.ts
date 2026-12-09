@@ -164,4 +164,21 @@ describe('WikiDataAccess debug-mode persistence & Firebase sync', () => {
       expect(serialized).not.toContain('undefined');
     }
   });
+
+  it('no mezcla artículos de Proyecto Golden-21 cuando una campaña fue renombrada (ej. Bloomburrow)', () => {
+    localStorage.setItem(
+      'mom_campaign_overrides',
+      JSON.stringify({
+        'golden-21': {
+          CampaignTitle: 'Bloomburrow',
+          CampaignBorderColor: '#22c55e',
+          CampaignButtonColor: '#16a34a',
+        },
+      }),
+    );
+
+    const articles = WikiDataAccess.getArticlesForCampaign('golden-21');
+    expect(articles.some((a) => a.ArticleTitle.includes('Proyecto Golden-21'))).toBe(false);
+    expect(articles.some((a) => a.ArticleTitle === 'Bloomburrow')).toBe(true);
+  });
 });
