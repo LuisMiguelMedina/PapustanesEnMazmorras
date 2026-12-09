@@ -36,7 +36,7 @@ export const WikiInfobox: FC<WikiInfoboxProps> = ({ infobox }) => {
         </div>
       )}
 
-      {infobox.Properties.length > 0 && (
+      {Array.isArray(infobox.Properties) && infobox.Properties.length > 0 && (
         <table className="infobox-table">
           <tbody>
             {infobox.Properties.map((prop, idx) => (

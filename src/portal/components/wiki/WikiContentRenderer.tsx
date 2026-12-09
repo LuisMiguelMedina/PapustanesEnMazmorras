@@ -459,7 +459,7 @@ export const WikiContentRenderer: FC<WikiContentRendererProps> = ({
         }
       })}
 
-      {categories.length > 0 && (
+      {Array.isArray(categories) && categories.length > 0 && (
         <div className="wiki-category-tags">
           <span className="tag-title">
             <i className="fas fa-tags me-1" />
