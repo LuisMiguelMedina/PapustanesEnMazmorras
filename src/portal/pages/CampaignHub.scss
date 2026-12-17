@@ -123,6 +123,136 @@
     }
   }
 
+  .hub-debug-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid #f59e0b;
+    color: #fcd34d;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hub-skeleton-stage {
+    max-width: 960px;
+    margin: 0 auto 1.75rem;
+    text-align: center;
+
+    .skeleton-card-shimmer {
+      height: 260px;
+      border-radius: 16px;
+      background: linear-gradient(
+        90deg,
+        rgba(30, 41, 59, 0.55) 25%,
+        rgba(51, 65, 85, 0.65) 50%,
+        rgba(30, 41, 59, 0.55) 75%
+      );
+      background-size: 200% 100%;
+      animation: hubShimmer 1.5s infinite linear;
+      border: 1px solid rgba(234, 88, 12, 0.2);
+    }
+
+    .skeleton-caption {
+      margin-top: 0.75rem;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+  }
+
+  @keyframes hubShimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .hub-active-campaign-strip {
+    max-width: 1020px;
+    margin: 0 auto 1.35rem;
+    padding: 0.85rem 1.25rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 27, 24, 0.85));
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    .strip-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .strip-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #6ee7b7;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #34d399;
+      }
+    }
+
+    .strip-title {
+      color: #fef3c7;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .strip-meta {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .strip-wiki-cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: transform 0.2s ease, filter 0.2s ease;
+
+      &:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.08);
+        color: #0f172a;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #fde68a;
+        outline-offset: 2px;
+      }
+    }
+  }
+
   /* ---------------- 2. CAROUSEL SECTION ---------------- */
   .hub-carousel-section {
     margin-bottom: 1.5rem;
@@ -132,6 +262,52 @@
 
     @media (max-width: 768px) {
       margin-bottom: 1.25rem;
+    }
+
+    .hub-empty-state {
+      max-width: 560px;
+      width: 100%;
+      padding: 2.25rem 1.5rem;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px dashed rgba(245, 158, 11, 0.35);
+      text-align: center;
+      color: #cbd5e1;
+
+      .empty-icon {
+        font-size: 2rem;
+        color: #f59e0b;
+        margin-bottom: 0.75rem;
+      }
+
+      h3 {
+        color: #fef3c7;
+        font-size: 1.15rem;
+        margin-bottom: 0.45rem;
+      }
+
+      p {
+        color: #94a3b8;
+        font-size: 0.9rem;
+        margin-bottom: 1.15rem;
+      }
+
+      .empty-cta-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 1.15rem;
+        border-radius: 8px;
+        background: rgba(245, 158, 11, 0.16);
+        border: 1px solid #f59e0b;
+        color: #fde68a;
+        font-weight: 700;
+        text-decoration: none;
+
+        &:hover {
+          background: rgba(245, 158, 11, 0.28);
+          color: #ffffff;
+        }
+      }
     }
   }
 

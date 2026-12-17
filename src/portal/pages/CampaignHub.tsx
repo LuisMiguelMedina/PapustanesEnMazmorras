@@ -1,4 +1,5 @@
 import { FC, useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { CampaignCarousel } from '../components/CampaignCarousel';
 import { useDebugMode } from '../hooks/useDebugMode';
 import { InteractiveCalendar } from '../components/InteractiveCalendar';
@@ -375,18 +376,8 @@ export const CampaignHub: FC = () => {
 
         {isDebug && (
           <div className="mt-2">
-            <span
-              className="badge d-inline-flex align-items-center gap-2 px-3 py-1 text-uppercase"
-              style={{
-                background: 'rgba(245, 158, 11, 0.15)',
-                border: '1px solid #f59e0b',
-                color: '#fcd34d',
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: '0.72rem',
-                letterSpacing: '0.08em',
-              }}
-            >
-              <i className="fas fa-terminal" />
+            <span className="hub-debug-badge">
+              <i className="fas fa-terminal" aria-hidden="true" />
               Modo Debug Activo (?debug=1) // Edición y Creación Habilitadas
             </span>
           </div>
@@ -401,15 +392,41 @@ export const CampaignHub: FC = () => {
       )}
 
       {isLoading && (
-        <div className="text-center py-5">
-          <div className="spinner-border text-warning" role="status" />
-          <p className="mt-2 text-muted font-monospace">Consultando los reinos y crónicas del multiverso...</p>
+        <div className="hub-skeleton-stage" aria-busy="true" aria-label="Cargando campañas">
+          <div className="skeleton-card-shimmer" />
+          <p className="skeleton-caption">Consultando los reinos y crónicas del multiverso...</p>
         </div>
       )}
 
+      {/* ---------------- 1.5 ACTIVE CAMPAIGN QUICK-ACCESS STRIP ---------------- */}
+      {!isLoading && allCampaigns.length > 0 && (() => {
+        const featured =
+          allCampaigns.find((c) => c.CampaignStatus === 'ACTIVE') || allCampaigns[0];
+        if (!featured) return null;
+        return (
+          <section className="hub-active-campaign-strip" aria-label="Campaña destacada">
+            <div className="strip-info">
+              <span className="strip-status-pill">
+                <span className="status-dot" aria-hidden="true" />
+                {featured.CampaignStatus === 'ACTIVE' ? 'Campaña Activa' : 'Campaña Destacada'}
+              </span>
+              <strong className="strip-title">{featured.CampaignTitle}</strong>
+              <span className="strip-meta">
+                {featured.CampaignSystem}
+                {featured.CampaignGameMaster ? ` · DM: ${featured.CampaignGameMaster}` : ''}
+              </span>
+            </div>
+            <Link to={`/wiki/${featured.CampaignID}`} className="strip-wiki-cta">
+              <i className="fas fa-book-open me-2" aria-hidden="true" />
+              Abrir Wiki
+            </Link>
+          </section>
+        );
+      })()}
+
       {/* ---------------- 2. CENTRALIZED WORLD SELECTOR CAROUSEL ---------------- */}
       <section className="hub-carousel-section">
-        {!isLoading && (allCampaigns.length > 0 || isDebug) && (
+        {!isLoading && (allCampaigns.length > 0 || isDebug) ? (
           <CampaignCarousel
             campaigns={allCampaigns}
             isDebug={isDebug}
@@ -418,6 +435,18 @@ export const CampaignHub: FC = () => {
             }}
             onEditCampaign={handleOpenEditModal}
           />
+        ) : (
+          !isLoading && (
+            <div className="hub-empty-state">
+              <i className="fas fa-compass empty-icon" aria-hidden="true" />
+              <h3>No hay campañas disponibles todavía</h3>
+              <p>Explora los archivos de la Wiki o vuelve más tarde para ver nuevas crónicas.</p>
+              <Link to="/wiki" className="empty-cta-btn">
+                <i className="fas fa-book-atlas me-2" aria-hidden="true" />
+                Ir a la Wiki
+              </Link>
+            </div>
+          )
         )}
       </section>
 

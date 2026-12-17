@@ -14,9 +14,18 @@
 
   /* ---------------- 1. HERO HEADER ---------------- */
   .wiki-home-hero {
-    margin-bottom: 2rem;
-    padding-bottom: 1.75rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 1.25rem;
     border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+
+    .hero-header-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
 
     .hero-badge {
       display: inline-flex;
@@ -36,24 +45,24 @@
 
     .hero-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 2.35rem;
+      font-size: 2.2rem;
       font-weight: 900;
       letter-spacing: -0.02em;
       color: #ffffff;
-      margin: 0 0 0.75rem;
+      margin: 0;
       text-shadow: 0 0 25px rgba(245, 158, 11, 0.35);
 
       @media (max-width: 768px) {
-        font-size: 1.85rem;
+        font-size: 1.75rem;
       }
     }
 
     .hero-description {
-      font-size: 1rem;
-      line-height: 1.6;
+      font-size: 0.96rem;
+      line-height: 1.55;
       color: #94a3b8;
       max-width: 780px;
-      margin: 0 0 1.25rem;
+      margin: 0 0 1rem;
 
       strong {
         color: #f1f5f9;
@@ -84,6 +93,8 @@
     }
 
     .hero-action-row {
+      flex-shrink: 0;
+
       .btn-create-article-hero {
         display: inline-flex;
         align-items: center;
@@ -104,8 +115,20 @@
           box-shadow: 0 0 24px rgba(0, 242, 254, 0.5);
           transform: translateY(-2px);
         }
+
+        &:focus-visible {
+          outline: 2px solid #00f2fe;
+          outline-offset: 2px;
+        }
       }
     }
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid rgba(245, 158, 11, 0.85);
+    outline-offset: 2px;
   }
 
   /* ---------------- 2. SEARCH PORTAL SECTION ---------------- */

@@ -93,14 +93,30 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
     <div className="wiki-home-view">
       {/* ---------------- 1. HERO & BRANDING ---------------- */}
       <header className="wiki-home-hero">
-        <h1 className="hero-title">
-          <ScrambleText
-            text={campaign?.CampaignTitle || 'Archivo Multiverse'}
-            triggerKey={campaignID}
-            themePreset={themePreset}
-            durationMs={480}
-          />
-        </h1>
+        <div className="hero-header-bar">
+          <h1 className="hero-title">
+            <ScrambleText
+              text={campaign?.CampaignTitle || 'Archivo Multiverse'}
+              triggerKey={campaignID}
+              themePreset={themePreset}
+              durationMs={480}
+            />
+          </h1>
+
+          {onNewArticle && (
+            <div className="hero-action-row">
+              <button
+                type="button"
+                className="btn-create-article-hero"
+                onClick={onNewArticle}
+                title="Redactar un nuevo artículo o documento para esta campaña"
+              >
+                <i className="fas fa-file-circle-plus me-2" aria-hidden="true" />
+                <span>+ Redactar Artículo</span>
+              </button>
+            </div>
+          )}
+        </div>
 
         <p className="hero-description">
           Bienvenido al centro oficial de documentación, lore, facciones, personajes y crónicas de{' '}
@@ -119,20 +135,20 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
         {/* Quick stats chips */}
         <div className="hero-stats-row">
           <div className="stat-chip">
-            <i className="fas fa-book-bookmark text-info" />
+            <i className="fas fa-book-bookmark text-info" aria-hidden="true" />
             <span>
               <strong>{articles.filter((a) => !a.ArticleIsRedirect).length}</strong> {itemPlural}
             </span>
           </div>
           <div className="stat-chip">
-            <i className="fas fa-tags text-warning" />
+            <i className="fas fa-tags text-warning" aria-hidden="true" />
             <span>
               <strong>{categories.length}</strong> Categorías
             </span>
           </div>
           {campaign?.CampaignGameMaster && (
             <div className="stat-chip">
-              <i className="fas fa-user-shield text-danger" />
+              <i className="fas fa-user-shield text-danger" aria-hidden="true" />
               <span>
                 DM: <strong>{campaign.CampaignGameMaster}</strong>
               </span>
@@ -140,25 +156,11 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
           )}
           {campaign?.CampaignSystem && (
             <div className="stat-chip">
-              <i className="fas fa-dice-d20 text-success" />
+              <i className="fas fa-dice-d20 text-success" aria-hidden="true" />
               <span>{campaign.CampaignSystem}</span>
             </div>
           )}
         </div>
-
-        {onNewArticle && (
-          <div className="hero-action-row mt-3">
-            <button
-              type="button"
-              className="btn-create-article-hero"
-              onClick={onNewArticle}
-              title="Redactar un nuevo artículo o documento para esta campaña"
-            >
-              <i className="fas fa-file-circle-plus me-2" />
-              <span>+ Redactar Nuevo Artículo</span>
-            </button>
-          </div>
-        )}
       </header>
 
       {/* ---------------- 2. SEARCH & TAG FILTER BAR ---------------- */}
@@ -179,6 +181,7 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
               className="btn-clear-search"
               onClick={() => setSearchKeyword('')}
               title="Borrar búsqueda"
+              aria-label="Borrar búsqueda"
             >
               ✕
             </button>
@@ -188,7 +191,7 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
         {/* Tags / Categories Quick Filters */}
         <div className="wiki-tags-filter-bar">
           <span className="tags-label">
-            <i className="fas fa-filter me-1" />
+            <i className="fas fa-filter me-1" aria-hidden="true" />
             Filtrar:
           </span>
 
@@ -223,13 +226,17 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
         <section className="wiki-search-results-section">
           <div className="results-header">
             <h2 className="results-heading">
-              <i className="fas fa-list-check me-2 text-info" />
+              <i className="fas fa-list-check me-2 text-info" aria-hidden="true" />
               Resultados de Búsqueda ({searchResults.length})
             </h2>
             {selectedTag && (
               <span className="active-tag-indicator">
                 Categoría: <strong>{selectedTag.replace(/^Categor[ií]a:\s*/i, '')}</strong>
-                <button type="button" onClick={() => setSelectedTag(null)}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedTag(null)}
+                  aria-label="Quitar filtro de categoría"
+                >
                   ✕
                 </button>
               </span>
@@ -250,30 +257,28 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
                       {/* Match type badge */}
                       {match.matchType === 'SUBTITLE' && (
                         <span className="match-type-pill match-subtitle">
-                          <i className="fas fa-heading me-1" />
+                          <i className="fas fa-heading me-1" aria-hidden="true" />
                           Subtítulo: <strong>"{match.matchedSubtitle}"</strong>
                         </span>
                       )}
                       {match.matchType === 'TAG' && (
                         <span className="match-type-pill match-tag">
-                          <i className="fas fa-tag me-1" />
+                          <i className="fas fa-tag me-1" aria-hidden="true" />
                           Etiqueta: <strong>{match.matchedTag}</strong>
                         </span>
                       )}
                       {match.matchType === 'TITLE' && (
                         <span className="match-type-pill match-title">
-                          <i className="fas fa-book me-1" />
+                          <i className="fas fa-book me-1" aria-hidden="true" />
                           Título
                         </span>
                       )}
                       {match.matchType === 'CONTENT' && (
                         <span className="match-type-pill match-content">
-                          <i className="fas fa-align-left me-1" />
+                          <i className="fas fa-align-left me-1" aria-hidden="true" />
                           Contenido
                         </span>
                       )}
-
-                      <span className="result-meta-id">{art.ArticleID}</span>
                     </div>
 
                     <h3 className="result-card-title">
@@ -293,7 +298,7 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
 
                       <Link to={targetUrl} className="btn-read-result">
                         <span>Leer</span>
-                        <i className="fas fa-arrow-right ms-1" />
+                        <i className="fas fa-arrow-right ms-1" aria-hidden="true" />
                       </Link>
                     </div>
                   </article>
@@ -302,10 +307,10 @@ export const WikiHomeView: FC<WikiHomeViewProps> = ({
             </div>
           ) : (
             <div className="search-empty-state">
-              <i className="fas fa-folder-open empty-icon" />
+              <i className="fas fa-folder-open empty-icon" aria-hidden="true" />
               <h3>Sin coincidencias en los archivos</h3>
               <p>
-                No se encontraron expedientes con el término <strong>"{searchKeyword}"</strong>
+                No se encontraron {itemPlural.toLowerCase()} con el término <strong>"{searchKeyword}"</strong>
                 {selectedTag ? ` en la categoría seleccionada` : ''}.
               </p>
               <button
