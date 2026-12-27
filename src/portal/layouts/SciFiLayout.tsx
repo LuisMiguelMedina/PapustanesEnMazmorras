@@ -104,7 +104,7 @@ export const SciFiLayout: FC = () => {
               hideKofi={true}
             />
             <a
-              href="http://practically-marine.tun.ply.gg:61342"
+              href="https://foundry.medcorp.playit.plus"
               target="_blank"
               rel="noreferrer"
               className="btn-vtt-quick"

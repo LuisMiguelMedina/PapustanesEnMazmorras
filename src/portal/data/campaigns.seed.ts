@@ -18,7 +18,7 @@ export const CAMPAIGNS_SEED: CampaignBase[] = [
     CampaignPlayerCount: 4,
     CampaignSessionCount: 24,
     CampaignDifficulty: 'Hardcore',
-    CampaignFoundryUrl: 'http://practically-marine.tun.ply.gg:61342',
+    CampaignFoundryUrl: 'https://foundry.medcorp.playit.plus',
     CampaignWikiHomeSlug: 'back-to-the-future-past-and-future',
     CampaignTags: ['Ciencia Ficción', 'Fantasía', 'Hardcore', 'Multiverso', 'DND 5E'],
   },
