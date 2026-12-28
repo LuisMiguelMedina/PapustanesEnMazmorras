@@ -398,32 +398,6 @@ export const CampaignHub: FC = () => {
         </div>
       )}
 
-      {/* ---------------- 1.5 ACTIVE CAMPAIGN QUICK-ACCESS STRIP ---------------- */}
-      {!isLoading && allCampaigns.length > 0 && (() => {
-        const featured =
-          allCampaigns.find((c) => c.CampaignStatus === 'ACTIVE') || allCampaigns[0];
-        if (!featured) return null;
-        return (
-          <section className="hub-active-campaign-strip" aria-label="Campaña destacada">
-            <div className="strip-info">
-              <span className="strip-status-pill">
-                <span className="status-dot" aria-hidden="true" />
-                {featured.CampaignStatus === 'ACTIVE' ? 'Campaña Activa' : 'Campaña Destacada'}
-              </span>
-              <strong className="strip-title">{featured.CampaignTitle}</strong>
-              <span className="strip-meta">
-                {featured.CampaignSystem}
-                {featured.CampaignGameMaster ? ` · DM: ${featured.CampaignGameMaster}` : ''}
-              </span>
-            </div>
-            <Link to={`/wiki/${featured.CampaignID}`} className="strip-wiki-cta">
-              <i className="fas fa-book-open me-2" aria-hidden="true" />
-              Abrir Wiki
-            </Link>
-          </section>
-        );
-      })()}
-
       {/* ---------------- 2. CENTRALIZED WORLD SELECTOR CAROUSEL ---------------- */}
       <section className="hub-carousel-section">
         {!isLoading && (allCampaigns.length > 0 || isDebug) ? (
